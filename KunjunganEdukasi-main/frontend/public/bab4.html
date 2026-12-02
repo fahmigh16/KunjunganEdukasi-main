@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BAB IV - HASIL DAN PEMBAHASAN | Sistem Informasi Kunjungan Edukasi POLINELA</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; font-size: 11pt; color: black !important; }
+      .diagram-card { border: 1px solid #999 !important; box-shadow: none !important; break-inside: avoid; }
+      table { break-inside: avoid; }
+      h2, h3 { break-after: avoid; }
+    }
+    .diagram-container svg {
+      max-width: 100% !important;
+      height: auto !important;
+      background: white !important;
+    }
+    .academic-text {
+      text-align: justify;
+      text-justify: inter-word;
+      line-height: 1.65;
+    }
+    .table-academic th {
+      background-color: #f1f5f9;
+      font-weight: 700;
+      text-align: center;
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+    }
+    .table-academic td {
+      border: 1px solid #e2e8f0;
+      padding: 7px 10px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans antialiased pb-24">
+
+  <!-- Header Sticky Navigation -->
+  <header class="sticky top-0 z-50 bg-blue-900 text-white shadow-lg border-b border-blue-700">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <span class="text-[10px] font-bold uppercase tracking-widest text-cyan-300 bg-blue-950 px-2.5 py-0.5 rounded">Dokumen Skripsi / Tugas Akhir</span>
+        <h1 class="text-base md:text-lg font-bold tracking-tight mt-0.5">BAB IV: HASIL DAN PEMBAHASAN</h1>
+        <p class="text-xs text-blue-200">Sistem Informasi Kunjungan Edukasi Politeknik Negeri Lampung (UPB BLU Polinela)</p>
+      </div>
+      <div class="flex items-center gap-2 no-print">
+        <button onclick="window.print()" class="px-3.5 py-2 bg-blue-800 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-1.5 cursor-pointer">
+          🖨️ Cetak / Simpan PDF
+        </button>
+        <button onclick="copyAllDoc()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-1.5 cursor-pointer">
+          📋 Salin Teks Semua
+        </button>
+        <a href="#daftar-isi" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-1">
+          📑 Daftar Isi
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold transition-opacity duration-300 opacity-0 pointer-events-none flex items-center gap-2 border border-slate-700">
+    <span id="toastIcon">✅</span>
+    <span id="toastMsg">Teks berhasil disalin!</span>
+  </div>
+  <div id="download-fallback" class="fixed bottom-5 left-5 z-50 hidden no-print bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold border border-slate-700">
+    <a id="downloadResult" class="text-blue-300 underline font-semibold">Simpan gambar terakhir</a>
+  </div>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 space-y-10">
+
+    <!-- Petunjuk Navigasi & Download -->
+    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 p-5 rounded-2xl shadow-sm text-sm no-print">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 class="font-extrabold text-blue-900 mb-1 flex items-center gap-2 text-base">
+            📌 Panduan Penggunaan Dokumen BAB IV:
+          </h3>
+          <p class="text-xs text-blue-800 leading-relaxed">
+            Halaman ini memuat naskah Bab IV secara utuh dan lengkap sesuai format akademik yang diminta. Setiap diagram UML (Use Case, Activity, Sequence, Class Diagram, ERD, dan Sitemap) dilengkapi dengan tombol <strong>"📥 Download PNG (HD)"</strong> dan <strong>"📥 Download SVG"</strong> agar dapat langsung dilampirkan pada naskah skripsi Word. Tombol <strong>"📋 Salin Teks"</strong> memudahkan penyalinan teks dan tabel langsung ke Microsoft Word.
+          </p>
+        </div>
+        <div class="shrink-0 flex flex-col gap-1.5">
+          <span class="inline-block px-3 py-1 bg-blue-600 text-white font-mono text-[11px] font-bold rounded-lg text-center">Revisi v2.0</span>
+          <span class="inline-block px-3 py-1 bg-emerald-600 text-white text-[11px] font-bold rounded-lg text-center">Status: Selesai</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- DAFTAR ISI BAB IV -->
+    <!-- ========================================== -->
+    <section id="daftar-isi" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 no-print">
+      <h2 class="text-base font-extrabold text-slate-900 uppercase tracking-wider mb-4 pb-2 border-b border-slate-200 flex items-center gap-2">
+        📑 Struktur Sub-Bab Bab IV: Hasil dan Pembahasan
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 text-xs font-medium text-slate-700">
+        <div>
+          <p class="font-bold text-slate-900 mb-1">IV. HASIL DAN PEMBAHASAN</p>
+          <ul class="space-y-1.5 pl-3 border-l-2 border-blue-600">
+            <li><a href="#sec-4-1" class="hover:text-blue-700 transition">4.1 Gambaran Umum Hasil Pengembangan Sistem</a></li>
+            <li><a href="#sec-4-2" class="hover:text-blue-700 transition font-bold text-slate-900">4.2 Hasil Perancangan Sistem</a></li>
+            <li class="pl-3"><a href="#sec-4-2-1" class="hover:text-blue-700 transition">4.2.1 Hasil Perancangan UML</a></li>
+            <li class="pl-3"><a href="#sec-4-2-2" class="hover:text-blue-700 transition">4.2.2 Hasil Perancangan Basis Data</a></li>
+            <li class="pl-3"><a href="#sec-4-2-3" class="hover:text-blue-700 transition">4.2.3 Hasil Perancangan Antarmuka Pengguna (UI/UX)</a></li>
+            <li><a href="#sec-4-3" class="hover:text-blue-700 transition font-bold text-slate-900">4.3 Hasil Implementasi Sistem</a></li>
+            <li class="pl-3"><a href="#sec-4-3-1" class="hover:text-blue-700 transition">4.3.1 Halaman Pengunjung (Pemesan)</a></li>
+            <li class="pl-3"><a href="#sec-4-3-2" class="hover:text-blue-700 transition">4.3.2 Halaman Pengelola (Admin)</a></li>
+            <li class="pl-3"><a href="#sec-4-3-3" class="hover:text-blue-700 transition">4.3.3 Halaman Pimpinan (Dashboard Keuangan Polinela)</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="font-bold text-slate-900 mb-1">&nbsp;</p>
+          <ul class="space-y-1.5 pl-3 border-l-2 border-emerald-600">
+            <li><a href="#sec-4-4" class="hover:text-blue-700 transition font-bold text-slate-900">4.4 Hasil Pengujian Sistem</a></li>
+            <li class="pl-3"><a href="#sec-4-4-1" class="hover:text-blue-700 transition">4.4.1 Metode Pengujian Sistem (Black Box Testing)</a></li>
+            <li class="pl-3"><a href="#sec-4-4-2" class="hover:text-blue-700 transition">4.4.2 Pengujian Halaman Pengunjung</a></li>
+            <li class="pl-3"><a href="#sec-4-4-3" class="hover:text-blue-700 transition">4.4.3 Pengujian Halaman Pengelola (Admin)</a></li>
+            <li class="pl-3"><a href="#sec-4-4-4" class="hover:text-blue-700 transition">4.4.4 Pengujian Halaman Pimpinan (Keuangan)</a></li>
+            <li class="pl-3"><a href="#sec-4-4-5" class="hover:text-blue-700 transition">4.4.5 Rekapitulasi Hasil Pengujian Sistem</a></li>
+            <li><a href="#sec-4-5" class="hover:text-blue-700 transition font-bold text-slate-900">4.5 Pembahasan</a></li>
+            <li class="pl-3"><a href="#sec-4-5-1" class="hover:text-blue-700 transition">4.5.1 Pembahasan Hasil Pengembangan Sistem</a></li>
+            <li class="pl-3"><a href="#sec-4-5-2" class="hover:text-blue-700 transition">4.5.2 Pembahasan Fitur Pengunjung</a></li>
+            <li class="pl-3"><a href="#sec-4-5-3" class="hover:text-blue-700 transition">4.5.3 Pembahasan Fitur Pengelola (Admin)</a></li>
+            <li class="pl-3"><a href="#sec-4-5-4" class="hover:text-blue-700 transition">4.5.4 Pembahasan Dashboard Pimpinan / Keuangan</a></li>
+            <li class="pl-3"><a href="#sec-4-5-5" class="hover:text-blue-700 transition">4.5.5 Kesesuaian Hasil dengan Tujuan Penelitian</a></li>
+            <li class="pl-3"><a href="#sec-4-5-6" class="hover:text-blue-700 transition">4.5.6 Kendala dan Solusi Pengembangan Sistem</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 4.1 GAMBARAN UMUM PENGEMBANGAN SISTEM -->
+    <!-- ========================================== -->
+    <section id="sec-4-1" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="p-6 md:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4 pb-4 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-bold text-blue-600 tracking-wider uppercase">Sub-Bab 4.1</span>
+            <h2 class="text-2xl font-black text-slate-900">4.1 Gambaran Umum Hasil Pengembangan Sistem</h2>
+          </div>
+          <button onclick="copySectionText('text-4-1')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition no-print">
+            📋 Salin Teks
+          </button>
+        </div>
+
+        <div id="text-4-1" class="academic-text text-sm text-slate-700 space-y-4">
+          <p>
+            Pengembangan <strong>Sistem Informasi Kunjungan Edukasi Politeknik Negeri Lampung (POLINELA)</strong> dilatarbelakangi oleh kebutuhan digitalisasi tata kelola operasional dan transparansi transaksi layanan eduwisata pada Unit Pengelola Bisnis (UPB) Badan Layanan Umum (BLU) Polinela. Sebelum sistem ini dikembangkan, alur pendaftaran, pemilihan kegiatan laboratorium pertanian dan pangan terapan, penentuan jadwal kuota kunjungan, hingga rekonsiliasi penerimaan keuangan masih dilakukan secara manual dan terfragmentasi melalui aplikasi perpesanan WhatsApp dan lembar kerja terpisah.
+          </p>
+          <p>
+            Sistem yang berhasil dikembangkan mengadopsi arsitektur <em>Single Page Application</em> (SPA) berbasis web modern dengan memadukan <strong>React 19, Vite 8, dan Tailwind CSS v4</strong> pada sisi antarmuka depan (<em>client</em>), serta runtime <strong>Node.js dan Express.js</strong> dengan ORM <strong>Sequelize</strong> dan basis data relasional pada sisi server. Sistem ini menyediakan tiga hak akses (<em>role</em>) utama yang terisolasi secara tegas, yaitu:
+          </p>
+          <ol class="list-decimal list-outside pl-5 space-y-2">
+            <li><strong>Pengunjung (Pemesan / Pihak Sekolah):</strong> Pengguna publik yang dapat melakukan registrasi akun, menelusuri katalog 14 aktivitas edukasi, melakukan reservasi melalui wizard interaktif, membayar tagihan <em>Registrasi Awal</em> flat Rp100.000 ke rekening resmi BNI BLU Polinela, mengunggah bukti transfer, serta mencetak Invoice 1 (Registrasi) dan Invoice 2 (Pembayaran Lokasi).</li>
+            <li><strong>Pengelola (Administrator UPB):</strong> Pengguna internal staff yang mengelola persetujuan booking, pengaturan slot kuota kalender harian, manajemen paket dan aktivitas laboratorium, serta data master pengguna.</li>
+            <li><strong>Keuangan Polinela (Eksekutif / Pimpinan UPB):</strong> Pengguna internal staff yang bertanggung jawab atas verifikasi keabsahan bukti transfer registrasi awal, pencatatan pembayaran peserta aktual di lokasi pada hari kunjungan, pengesahan status transaksi menjadi <em>LUNAS</em>, serta pemantauan dashboard analitik keuangan riil berbasis database dengan fasilitas ekspor CSV dan cetak PDF.</li>
+          </ol>
+          <p>
+            Salah satu inovasi penting yang dihasilkan dari pengembangan ini adalah implementasi <strong>Alur Pembayaran Dua Tahap</strong>. Tahap pertama adalah Registrasi Awal sebesar Rp100.000 per rombongan booking yang wajib ditransfer secara daring ke rekening resmi BNI (Nomor Rekening 7102525626 a.n. Rek BLU Polinela) sebagai jaminan jadwal kunjungan. Tahap kedua adalah Pembayaran Peserta di Lokasi pada saat hari kunjungan yang dihitung secara adil berdasarkan jumlah siswa yang aktual hadir dikalikan tarif resmi paket (misalnya Rp35.000 per anak), di mana seluruh guru dan pendamping dinyatakan <strong>bebas biaya (GRATIS)</strong>. Kebijakan ini menghasilkan dua dokumen invoice resmi yang terpisah dan sah secara akuntansi instansi pemerintah.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 4.2 HASIL PERANCANGAN SISTEM -->
+    <!-- ========================================== -->
+    <section id="sec-4-2" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="p-6 md:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4 pb-4 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-bold text-blue-600 tracking-wider uppercase">Sub-Bab 4.2</span>
+            <h2 class="text-2xl font-black text-slate-900">4.2 Hasil Perancangan Sistem</h2>
+          </div>
+          <button onclick="copySectionText('text-4-2-intro')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition no-print">
+            📋 Salin Teks
+          </button>
+        </div>
+
+        <div id="text-4-2-intro" class="academic-text text-sm text-slate-700 space-y-3">
+          <p>
+            Hasil perancangan sistem merupakan representasi konseptual dan struktural yang disusun menggunakan pendekatan berorientasi objek (<em>Object-Oriented Analysis and Design</em>). Perancangan ini dijabarkan ke dalam tiga pilar utama: perancangan visual model menggunakan Unified Modeling Language (UML), perancangan struktur basis data relasional (ERD dan kamus data), serta perancangan tata letak antarmuka pengguna (UI/UX).
+          </p>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 4.2.1 HASIL PERANCANGAN UML -->
+        <!-- ========================================== -->
+        <div id="sec-4-2-1" class="mt-8 pt-6 border-t border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <div>
+              <span class="text-xs font-bold text-indigo-600 tracking-wider uppercase">Sub-Bab 4.2.1</span>
+              <h3 class="text-xl font-bold text-slate-900">4.2.1 Hasil Perancangan UML (Unified Modeling Language)</h3>
+            </div>
+            <button onclick="copySectionText('text-4-2-1')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition no-print">
+              📋 Salin Teks
+            </button>
+          </div>
+
+          <div id="text-4-2-1" class="academic-text text-sm text-slate-700 space-y-4">
+            <p>
+              Perancangan UML digunakan untuk memodelkan fungsionalitas sistem, interaksi pengguna, perilaku proses bisnis, serta struktur kelas perangkat lunak. Diagram yang digunakan mencakup <em>Use Case Diagram</em>, <em>Activity Diagram</em>, <em>Sequence Diagram</em>, dan <em>Class Diagram</em>.
+            </p>
+
+            <!-- A. Use Case Diagram -->
+            <h4 class="text-base font-extrabold text-slate-900 mt-4">A. Use Case Diagram</h4>
+            <p>
+              <em>Use Case Diagram</em> memvisualisasikan batas sistem serta hak akses fungsional yang dimiliki oleh tiga aktor utama: <strong>Pengunjung</strong>, <strong>Pengelola (Admin)</strong>, dan <strong>Keuangan Polinela (Pimpinan UPB)</strong>.
+            </p>
+
+            <!-- Card Diagram Use Case -->
+            <div class="my-6 bg-slate-50 p-4 md:p-6 rounded-2xl border border-slate-200 diagram-card">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-3 pb-2 border-b border-slate-200">
+                <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">Gambar 4.1 Use Case Diagram Sistem Informasi Kunjungan Edukasi Polinela</span>
+                <div class="flex gap-2 no-print">
+                  <button onclick="downloadDiagramAsPng('diagram-usecase', 'Gambar_4.1_Use_Case_Diagram')" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow transition cursor-pointer">
+                    📥 Download PNG (HD)
+                  </button>
+                  <button onclick="downloadDiagramAsSvg('diagram-usecase', 'Gambar_4.1_Use_Case_Diagram')" class="px-3 py-1 bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold rounded-lg shadow transition cursor-pointer">
+                    📥 Download SVG
+                  </button>
+                </div>
+              </div>
+              <div id="diagram-usecase" class="diagram-container flex justify-center overflow-x-auto bg-white p-4 rounded-xl border border-slate-100">
+                <pre class="mermaid">
+flowchart LR
+    %% Aktor Sistem
+    Pengunjung(("👤 Pengunjung / Pemesan"))
+    Admin(("👨‍💼 Pengelola / Admin UPB"))
+    Keuangan(("💼 Keuangan Polinela"))
+
+    subgraph Boundaries ["Sistem Informasi Kunjungan Edukasi POLINELA"]
+        UC01["UC-01: Registrasi Akun & Login Pengunjung"]
+        UC02["UC-02: Jelajah Katalog 14 Aktivitas Lab"]
+        UC03["UC-03: Reservasi Booking Wizard (6 Langkah)"]
+        UC04["UC-04: Bayar Registrasi Awal (Rp100.000)"]
+        UC05["UC-05: Upload Bukti Transfer BNI 7102525626"]
+        UC06["UC-06: Cetak Tiket & Invoice 1 / Invoice 2"]
+        UC07["UC-07: Login Khusus Staff (/staff/login)"]
+        UC08["UC-08: Review & Persetujuan Booking"]
+        UC09["UC-09: Kelola Paket & 14 Aktivitas Terapan"]
+        UC10["UC-10: Kelola Kalender & Kuota Kunjungan"]
+        UC11["UC-11: Manajemen Pengguna & Rekap Sekolah"]
+        UC12["UC-12: Verifikasi Bukti Registrasi Awal"]
+        UC13["UC-13: Tolak Bukti Transfer Registrasi"]
+        UC14["UC-14: Input Siswa Aktual & Pelunasan Lokasi"]
+        UC15["UC-15: Terbitkan Invoice Pembayaran Lokasi"]
+        UC16["UC-16: Analisis Keuangan Riil & Ekspor CSV"]
+    end
+
+    %% Relasi Aktor Pengunjung
+    Pengunjung --> UC01
+    Pengunjung --> UC02
+    Pengunjung --> UC03
+    Pengunjung --> UC04
+    Pengunjung --> UC05
+    Pengunjung --> UC06
+
+    %% Relasi Aktor Admin
+    Admin --> UC07
+    Admin --> UC08
+    Admin --> UC09
+    Admin --> UC10
+    Admin --> UC11
+    Admin --> UC12
+
+    %% Relasi Aktor Keuangan Polinela
+    Keuangan --> UC07
+    Keuangan --> UC12
+    Keuangan --> UC13
+    Keuangan --> UC14
+    Keuangan --> UC15
+    Keuangan --> UC16
+                </pre>
+              </div>
+            </div>
+
+            <!-- Tabel Daftar Use Case -->
+            <div class="overflow-x-auto my-4">
+              <table class="w-full text-xs table-academic">
+                <thead>
+                  <tr>
+                    <th class="w-16">Kode</th>
+                    <th class="w-48">Nama Use Case</th>
+                    <th class="w-32">Aktor</th>
+                    <th>Deskripsi Singkat</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="text-center font-mono font-bold">UC-01</td>
+                    <td class="font-bold">Registrasi & Login Pengunjung</td>
+                    <td>Pengunjung</td>
+                    <td>Pengunjung mendaftarkan akun sekolah dan masuk ke portal publik pengguna.</td>
+                  </tr>
+                  <tr>
+                    <td class="text-center font-mono font-bold">UC-02</td>
+                    <td class="font-bold">Katalog Edukasi</td>
+                    <td>Pengunjung</td>
+                    <td>Melihat deskripsi paket eduwisata dan 14 aktivitas laboratorium terapan Polinela.</td>
+                  </tr>
+                  <tr>
+                    <td class="text-center font-mono font-bold">UC-03</td>
+                    <td class="font-bold">Reservasi Wizard 6 Langkah</td>
+                    <td>Pengunjung</td>
+                    <td>Mengisi data pemesan, memilih tanggal, slot waktu, paket, 2 aktivitas lab, dan review biaya dua tahap.</td>
+                  </tr>
+                  <tr>
+                    <td class="text-center font-mono font-bold">UC-04</td>
+                    <td class="font-bold">Bayar Registrasi Awal</td>
+                    <td>Pengunjung</td>
+                    <td>Mendapatkan rincian transfer bank Rp100.000 ke BNI Rek BLU Polinela (7102525626).</td>
+                  </tr>
+                  <tr>
+                    <td class="text-center font-mono font-bold">UC-05</td>
+                    <td class="font-bold">Upload Bukti Transfer</td>
+                    <td>Pengunjung</td>
+                    <td>Mengunggah berkas bukti transfer registrasi (JPG/PNG/PDF maks 5MB) untuk diverifikasi.</td>
+                  </tr>
+                  <tr>
+                    <td class="text-center font-mono font-bold">UC-06</td>
+                    <td class="font-bold">Cetak Invoice 1 & Invoice 2</td>
+                    <td>Pengunjung</td>
+                    <td>Melihat dan mencetak dokumen resmi Invoice 1 (Registrasi) dan Invoice 2 (Pembayaran Lokasi).</td>
+                  </tr>
+                  <tr>
+                    <td class="text-center font-mono font-bold">UC-07</td>
+                    <td class="font-bold">Login Khusus Staff</td>
+                    <td>Admin, Keuangan</td>
+                    <td>Autentikasi staff melalui portal terisolasi (/staff/login) dengan proteksi rate limiting.</td>
+                  </tr>
+                  <tr>
+                    <td class="text-center font-mono font-bold">UC-08</td>
+                    <td class="font-bold">Review & Persetujuan Booking</td>
+                    <td>Admin</td>
+                    <td>Memeriksa kesesuaian jadwal kunjungan, menyetujui atau meminta revisi data pemesan.</td>
+                  </tr>
+                  <tr>
+                    <td class="text-center font-mono font-bold">UC-12</td>
+                    <td class="font-bold">Verifikasi Registrasi Awal</td>
+                    <td>Keuangan, Admin</td>
+                    <td>Memeriksa mutasi rekening bank dan menyatakan pembayaran registrasi Rp100.000 terverifikasi sah.</td>
+                  </tr>
+                  <tr>
+                    <td class="text-center font-mono font-bold">UC-13</td>
+                    <td class="font-bold">Tolak Bukti Registrasi</td>
+                    <td>Keuangan</td>
+                    <td>Menolak bukti transfer yang buram/tidak valid dengan catatan alasan wajib bagi pemesan.</td>
+                  </tr>
+                  <tr>
+                    <td class="text-center font-mono font-bold">UC-14</td>
+                    <td class="font-bold">Input Siswa Aktual & Pelunasan</td>
+                    <td>Keuangan</td>
+                    <td>Memasukkan kehadiran siswa riil di lokasi hari H, menghitung total, guru gratis, dan menyatakan LUNAS.</td>
+                  </tr>
+                  <tr>
+                    <td class="text-center font-mono font-bold">UC-15</td>
+                    <td class="font-bold">Terbitkan Invoice Lokasi</td>
+                    <td>Keuangan</td>
+                    <td>Menerbitkan Invoice Pembayaran Lokasi resmi bertanda LUNAS lengkap dengan nama petugas pencatat.</td>
+                  </tr>
+                  <tr>
+                    <td class="text-center font-mono font-bold">UC-16</td>
+                    <td class="font-bold">Analisis Keuangan & Ekspor CSV</td>
+                    <td>Keuangan</td>
+                    <td>Melihat grafik pendapatan riil terpisah, menyaring rentang periode, dan mengunduh berkas CSV.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- B. Activity Diagram -->
+            <h4 class="text-base font-extrabold text-slate-900 mt-6">B. Activity Diagram Alur Reservasi & Pembayaran Dua Tahap</h4>
+            <p>
+              <em>Activity Diagram</em> berikut mendeskripsikan aliran aktivitas operasional secara komprehensif mulai dari pemesanan oleh pengunjung, peninjauan jadwal oleh Admin, pembayaran registrasi awal Rp100.000, verifikasi oleh Keuangan, hingga kehadiran hari H dan pelunasan di lokasi.
+            </p>
+
+            <div class="my-6 bg-slate-50 p-4 md:p-6 rounded-2xl border border-slate-200 diagram-card">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-3 pb-2 border-b border-slate-200">
+                <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">Gambar 4.2 Activity Diagram Alur Reservasi dan Pembayaran Dua Tahap</span>
+                <div class="flex gap-2 no-print">
+                  <button onclick="downloadDiagramAsPng('diagram-activity', 'Gambar_4.2_Activity_Diagram_Alur_Pembayaran')" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow transition cursor-pointer">
+                    📥 Download PNG (HD)
+                  </button>
+                  <button onclick="downloadDiagramAsSvg('diagram-activity', 'Gambar_4.2_Activity_Diagram_Alur_Pembayaran')" class="px-3 py-1 bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold rounded-lg shadow transition cursor-pointer">
+                    📥 Download SVG
+                  </button>
+                </div>
+              </div>
+              <div id="diagram-activity" class="diagram-container flex justify-center overflow-x-auto bg-white p-4 rounded-xl border border-slate-100">
+                <pre class="mermaid">
+flowchart TD
+    Start([Mulai]) --> IsiForm["Pengunjung mengisi formulir wizard reservasi & pilih 2 aktivitas lab"]
+    IsiForm --> ReviewEst["Sistem menampilkan estimasi dua tahap: Registrasi Rp100.000 & estimasi siswa di lokasi"]
+    ReviewEst --> SubmitBooking["Pengunjung mengirimkan reservasi (Status: PENDING_REVIEW)"]
+    
+    SubmitBooking --> AdminReview{"Admin UPB memeriksa ketersediaan kuota slot tanggal"}
+    AdminReview -- "Jadwal Penuh / Perlu Revisi" --> MintaRevisi["Admin meminta revisi jadwal / tolak"]
+    MintaRevisi --> SelesaiBatal([Selesai / Pengunjung Ajukan Jadwal Baru])
+    
+    AdminReview -- "Jadwal Disetujui" --> ApproveStatus["Status booking: APPROVED. Terbitkan Invoice 1 Registrasi Awal"]
+    ApproveStatus --> TampilInvoice1["Sistem menampilkan Invoice Registrasi Rp100.000 & No. Rek BNI 7102525626"]
+    
+    TampilInvoice1 --> TransferBayar["Pengunjung transfer Rp100.000 ke BNI Rek BLU Polinela"]
+    TransferBayar --> UploadBukti["Pengunjung unggah bukti transfer (Status: PAYMENT_SUBMITTED)"]
+    
+    UploadBukti --> KeuanganCek{"Keuangan Polinela memeriksa mutasi bank & bukti transfer"}
+    KeuanganCek -- "Bukti Tidak Valid / Kurang Nominal" --> TolakBukti["Keuangan tolak bukti & wajib beri catatan alasan"]
+    TolakBukti --> ReUpload["Status kembali APPROVED. Pengunjung unggah ulang bukti yang benar"]
+    ReUpload --> KeuanganCek
+    
+    KeuanganCek -- "Bukti Sah & Terverifikasi" --> VerifSukses["Keuangan sahkan verifikasi (Status: CONFIRMED)"]
+    VerifSukses --> CetakTiket["Pengunjung dapat mengunduh Invoice 1 Terverifikasi & Cetak Tiket Kunjungan"]
+    
+    CetakTiket --> HariH["Rombongan sekolah hadir di Polinela pada hari kunjungan (Tahap 2)"]
+    HariH --> InputAktual["Keuangan menginput jumlah aktual siswa hadir (Guru/pendamping bebas biaya / GRATIS)"]
+    InputAktual --> HitungTotal["Sistem menghitung total: Siswa Aktual × Tarif Paket Resmi"]
+    HitungTotal --> BayarLokasi["Pengunjung membayar tunai / QRIS di kantor UPB Polinela"]
+    BayarLokasi --> CatatLunas["Keuangan mencatat pembayaran diterima & simpan metode transaksi"]
+    CatatLunas --> TerbitInvoice2["Sistem menerbitkan Invoice 2 Pembayaran Lokasi bertanda LUNAS (Status: COMPLETED)"]
+    TerbitInvoice2 --> End([Selesai])
+                </pre>
+              </div>
+            </div>
+
+            <!-- C. Sequence Diagram -->
+            <h4 class="text-base font-extrabold text-slate-900 mt-6">C. Sequence Diagram Sistem</h4>
+            <p>
+              Interaksi berurutan antara aktor, antarmuka peramban, pengendali backend, dan basis data dimodelkan ke dalam dua skenario utama: interaksi reservasi serta verifikasi pembayaran registrasi awal dan pelunasan lokasi.
+            </p>
+
+            <div class="my-6 bg-slate-50 p-4 md:p-6 rounded-2xl border border-slate-200 diagram-card">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-3 pb-2 border-b border-slate-200">
+                <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">Gambar 4.3 Sequence Diagram Verifikasi Registrasi & Pelunasan Lokasi</span>
+                <div class="flex gap-2 no-print">
+                  <button onclick="downloadDiagramAsPng('diagram-sequence', 'Gambar_4.3_Sequence_Diagram_Keuangan')" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow transition cursor-pointer">
+                    📥 Download PNG (HD)
+                  </button>
+                  <button onclick="downloadDiagramAsSvg('diagram-sequence', 'Gambar_4.3_Sequence_Diagram_Keuangan')" class="px-3 py-1 bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold rounded-lg shadow transition cursor-pointer">
+                    📥 Download SVG
+                  </button>
+                </div>
+              </div>
+              <div id="diagram-sequence" class="diagram-container flex justify-center overflow-x-auto bg-white p-4 rounded-xl border border-slate-100">
+                <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Pengunjung
+    actor Keuangan as Keuangan Polinela
+    participant UI as Browser / Frontend
+    participant AuthCtrl as authController
+    participant KeuCtrl as keuanganController
+    participant Model as Database (Sequelize)
+
+    %% Skenario 1: Upload Bukti Registrasi Awal
+    Pengunjung->>UI: Buka halaman pembayaran booking (#POL-...)
+    UI->>UI: Kunci nominal transfer Rp 100.000 (BNI 7102525626)
+    Pengunjung->>UI: Unggah berkas bukti transfer & klik kirim
+    UI->>KeuCtrl: POST /api/payments/upload (bookingId, amount: 100000, proofUrl)
+    KeuCtrl->>Model: Simpan Payment record & perbarui Booking status='PAYMENT_SUBMITTED'
+    Model-->>KeuCtrl: Data tersimpan
+    KeuCtrl-->>UI: Respons 200 OK (Bukti terkirim, menunggu verifikasi)
+    UI-->>Pengunjung: Notifikasi bukti registrasi berhasil dikirim
+
+    %% Skenario 2: Verifikasi oleh Keuangan Polinela
+    Keuangan->>UI: Login staff di /staff/login
+    UI->>AuthCtrl: POST /api/auth/staff/login (keuangan@polinela.ac.id)
+    AuthCtrl-->>UI: JWT Token (Role: 'keuangan')
+    Keuangan->>UI: Buka Tab 'Verifikasi Registrasi Awal'
+    UI->>KeuCtrl: GET /api/keuangan/registrasi?status=SUBMITTED
+    KeuCtrl->>Model: Query Bookings with Payment proof
+    Model-->>KeuCtrl: List data transaksi
+    KeuCtrl-->>UI: JSON data daftar registrasi
+    Keuangan->>UI: Klik 'Verifikasi Bukti'
+    UI->>KeuCtrl: POST /api/keuangan/registrasi/:id/verify
+    KeuCtrl->>Model: Update registrationPaymentStatus='VERIFIED', status='CONFIRMED'
+    Model-->>KeuCtrl: Status berhasil diperbarui
+    KeuCtrl-->>UI: 200 OK (Registrasi Terverifikasi Sah)
+    UI-->>Keuangan: Tampilan badge hijau 'Terverifikasi'
+
+    %% Skenario 3: Pelunasan di Lokasi Saat Kunjungan
+    Keuangan->>UI: Buka Tab 'Pembayaran Lokasi' pada hari kunjungan
+    Keuangan->>UI: Klik 'Catat Pembayaran', input siswa aktual (misal 30 anak, guru gratis)
+    UI->>KeuCtrl: POST /api/keuangan/lokasi/:id/record (actualStudentCount: 30, paymentMethod: 'Tunai')
+    KeuCtrl->>Model: Hitung total (30 × 35000 = Rp 1.050.000)
+    KeuCtrl->>Model: Update locationPaymentStatus='PAID', status='COMPLETED', noInv='INV-LOK-...'
+    Model-->>KeuCtrl: Data pelunasan tersimpan
+    KeuCtrl-->>UI: 200 OK (Pembayaran Lokasi LUNAS & Invoice 2 Diterbitkan)
+    UI-->>Keuangan: Invoice Pembayaran Lokasi siap dicetak / simpan PDF
+                </pre>
+              </div>
+            </div>
+
+            <!-- D. Class Diagram -->
+            <h4 class="text-base font-extrabold text-slate-900 mt-6">D. Class Diagram Sistem</h4>
+            <p>
+              <em>Class Diagram</em> memodelkan struktur kelas entitas objek, atribut, tipe data, method operasional, dan relasi dependensi pada arsitektur perangkat lunak yang dibangun.
+            </p>
+
+            <div class="my-6 bg-slate-50 p-4 md:p-6 rounded-2xl border border-slate-200 diagram-card">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-3 pb-2 border-b border-slate-200">
+                <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">Gambar 4.4 Class Diagram Struktur Kelas Entitas Sistem</span>
+                <div class="flex gap-2 no-print">
+                  <button onclick="downloadDiagramAsPng('diagram-class', 'Gambar_4.4_Class_Diagram')" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow transition cursor-pointer">
+                    📥 Download PNG (HD)
+                  </button>
+                  <button onclick="downloadDiagramAsSvg('diagram-class', 'Gambar_4.4_Class_Diagram')" class="px-3 py-1 bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold rounded-lg shadow transition cursor-pointer">
+                    📥 Download SVG
+                  </button>
+                </div>
+              </div>
+              <div id="diagram-class" class="diagram-container flex justify-center overflow-x-auto bg-white p-4 rounded-xl border border-slate-100">
+                <pre class="mermaid">
+classDiagram
+    class User {
+        +Integer id
+        +String name
+        +String email
+        +String password
+        +String phone
+        +String institutionName
+        +String role
+        +Boolean isActive
+        +register()
+        +login()
+        +staffLogin()
+        +changeStaffPassword()
+    }
+
+    class EducationalPackage {
+        +Integer id
+        +String name
+        +String category
+        +Decimal price
+        +Integer minParticipants
+        +String targetAudience
+        +Text facilities
+        +getAll()
+        +createPackage()
+        +updatePackage()
+        +deletePackage()
+    }
+
+    class Activity {
+        +Integer id
+        +String name
+        +String category
+        +String duration
+        +Text description
+        +getAllActivities()
+        +createActivity()
+    }
+
+    class Booking {
+        +Integer id
+        +String bookingCode
+        +Integer userId
+        +String schoolName
+        +String visitorName
+        +String phone
+        +String educationLevel
+        +String visitDate
+        +String visitTimeSlot
+        +Integer studentCount
+        +Integer teacherCount
+        +Integer packageId
+        +Text selectedActivities
+        +String status
+        +Decimal registrationFee
+        +String registrationInvoiceNo
+        +String registrationPaymentStatus
+        +Text registrationProofUrl
+        +String registrationVerifiedByName
+        +String locationInvoiceNo
+        +Integer actualStudentCount
+        +Decimal actualPricePerStudent
+        +Decimal locationPaymentTotal
+        +String locationPaymentStatus
+        +String locationPaymentMethod
+        +String locationRecordedByName
+        +createBooking()
+        +approveBooking()
+        +rejectBooking()
+    }
+
+    class Payment {
+        +Integer id
+        +Integer bookingId
+        +Decimal amount
+        +String paymentDate
+        +String senderName
+        +String bankName
+        +Text proofUrl
+        +String status
+        +uploadProof()
+        +verifyPayment()
+        +rejectPayment()
+    }
+
+    class AvailabilitySlot {
+        +Integer id
+        +String date
+        +String timeSlot
+        +Integer maxCapacity
+        +Integer bookedCount
+        +String status
+        +checkAvailability()
+        +reserveSlot()
+    }
+
+    class KeuanganController {
+        +getDashboardStats()
+        +getRegistrasiList()
+        +verifyRegistrasi()
+        +rejectRegistrasi()
+        +getLokasiList()
+        +recordLokasiPayment()
+        +getInvoiceData()
+        +getExportData()
+    }
+
+    User "1" --> "0..*" Booking : makes
+    EducationalPackage "1" --> "0..*" Booking : selected_in
+    Booking "1" --> "1" Payment : has
+    Booking "1" --> "1" AvailabilitySlot : reserves
+    KeuanganController ..> Booking : manages_finance
+    KeuanganController ..> Payment : verifies
+                </pre>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 4.2.2 HASIL PERANCANGAN BASIS DATA -->
+        <!-- ========================================== -->
+        <div id="sec-4-2-2" class="mt-8 pt-6 border-t border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <div>
+              <span class="text-xs font-bold text-indigo-600 tracking-wider uppercase">Sub-Bab 4.2.2</span>
+              <h3 class="text-xl font-bold text-slate-900">4.2.2 Hasil Perancangan Basis Data (Entity Relationship Diagram & Kamus Data)</h3>
+            </div>
+            <button onclick="copySectionText('text-4-2-2')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition no-print">
+              📋 Salin Teks
+            </button>
+          </div>
+
+          <div id="text-4-2-2" class="academic-text text-sm text-slate-700 space-y-4">
+            <p>
+              Basis data dirancang menggunakan prinsip normalisasi hingga bentuk normal ketiga (3NF) untuk mencegah redundansi dan anomali pembaharuan. Hubungan antarentitas dimodelkan dalam <em>Entity Relationship Diagram</em> (ERD).
+            </p>
+
+            <div class="my-6 bg-slate-50 p-4 md:p-6 rounded-2xl border border-slate-200 diagram-card">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-3 pb-2 border-b border-slate-200">
+                <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">Gambar 4.5 Entity Relationship Diagram (ERD) Basis Data</span>
+                <div class="flex gap-2 no-print">
+                  <button onclick="downloadDiagramAsPng('diagram-erd', 'Gambar_4.5_ERD_Database')" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow transition cursor-pointer">
+                    📥 Download PNG (HD)
+                  </button>
+                  <button onclick="downloadDiagramAsSvg('diagram-erd', 'Gambar_4.5_ERD_Database')" class="px-3 py-1 bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold rounded-lg shadow transition cursor-pointer">
+                    📥 Download SVG
+                  </button>
+                </div>
+              </div>
+              <div id="diagram-erd" class="diagram-container flex justify-center overflow-x-auto bg-white p-4 rounded-xl border border-slate-100">
+                <pre class="mermaid">
+erDiagram
+    USERS ||--o{ BOOKINGS : "membuat"
+    EDUCATIONAL_PACKAGES ||--o{ BOOKINGS : "dipilih_dalam"
+    BOOKINGS ||--o| PAYMENTS : "memiliki"
+    BOOKINGS ||--o{ BOOKING_STATUS_HISTORIES : "merekam_jejak"
+    USERS ||--o{ NOTIFICATIONS : "menerima"
+
+    USERS {
+        int id PK
+        string name
+        string email "UK"
+        string password
+        string phone
+        string institutionName
+        string role "user | admin | keuangan"
+        boolean isActive
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    EDUCATIONAL_PACKAGES {
+        int id PK
+        string name
+        string category
+        decimal price
+        int minParticipants
+        string targetAudience
+        text facilities
+        boolean isActive
+    }
+
+    ACTIVITIES {
+        int id PK
+        string name
+        string category "Pertanian | Pangan | Peternakan | Perikanan"
+        string duration
+        text description
+        boolean isAvailable
+    }
+
+    BOOKINGS {
+        int id PK
+        string bookingCode "UK - POL-YYYYMMDD-XXXX"
+        int userId FK
+        string schoolName
+        string visitorName
+        string phone
+        string educationLevel
+        string visitDate
+        string visitTimeSlot
+        int studentCount
+        int teacherCount
+        int packageId FK
+        string packageName
+        decimal packagePrice
+        text selectedActivities "JSON Array 2 Aktivitas"
+        string status "PENDING_REVIEW|APPROVED|CONFIRMED|COMPLETED|REJECTED"
+        decimal registrationFee "Default Rp100.000"
+        string registrationInvoiceNo "INV-REG-..."
+        string registrationPaymentStatus "UNPAID|SUBMITTED|VERIFIED|REJECTED"
+        text registrationProofUrl
+        string registrationVerifiedByName
+        string locationInvoiceNo "INV-LOK-..."
+        int actualStudentCount
+        decimal actualPricePerStudent
+        decimal locationPaymentTotal
+        string locationPaymentStatus "UNPAID|PAID"
+        string locationPaymentMethod "Tunai|QRIS|Transfer"
+        string locationRecordedByName
+    }
+
+    PAYMENTS {
+        int id PK
+        int bookingId FK
+        decimal amount
+        string paymentDate
+        string senderName
+        string bankName
+        text proofUrl
+        string status "UNPAID|SUBMITTED|VERIFIED|REJECTED"
+    }
+
+    AVAILABILITY_SLOTS {
+        int id PK
+        string date
+        string timeSlot "08:00 - 11:30 | 13:00 - 15:30"
+        int maxCapacity
+        int bookedCount
+        string status "AVAILABLE|FULL"
+    }
+
+    BOOKING_STATUS_HISTORIES {
+        int id PK
+        int bookingId FK
+        string oldStatus
+        string newStatus
+        int changedById
+        string changedByName
+        text notes
+        datetime createdAt
+    }
+
+    NOTIFICATIONS {
+        int id PK
+        int userId FK
+        string title
+        text message
+        string type
+        string link
+        boolean isRead
+        datetime createdAt
+    }
+                </pre>
+              </div>
+            </div>
+
+            <!-- Tabel Spesifikasi Entitas Utama -->
+            <h4 class="text-sm font-bold text-slate-900 mt-4 mb-2">Tabel 4.3 Spesifikasi Tabel Bookings (Tabel Transaksi Utama Dua Tahap)</h4>
+            <div class="overflow-x-auto my-3">
+              <table class="w-full text-xs table-academic">
+                <thead>
+                  <tr>
+                    <th>Nama Kolom</th>
+                    <th>Tipe Data</th>
+                    <th>Constraint</th>
+                    <th>Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="font-mono">id</td><td class="font-mono">INTEGER</td><td>PK, Auto Increment</td><td>Kunci utama booking</td></tr>
+                  <tr><td class="font-mono">bookingCode</td><td class="font-mono">VARCHAR(50)</td><td>UNIQUE, NOT NULL</td><td>Kode unik reservasi (contoh: POL-20261120-0001)</td></tr>
+                  <tr><td class="font-mono">userId</td><td class="font-mono">INTEGER</td><td>FK (Users.id)</td><td>ID pemesan yang melakukan booking</td></tr>
+                  <tr><td class="font-mono">schoolName</td><td class="font-mono">VARCHAR(150)</td><td>NOT NULL</td><td>Nama institusi sekolah / madrasah</td></tr>
+                  <tr><td class="font-mono">visitDate</td><td class="font-mono">VARCHAR(20)</td><td>NOT NULL</td><td>Tanggal kunjungan (YYYY-MM-DD)</td></tr>
+                  <tr><td class="font-mono">studentCount</td><td class="font-mono">INTEGER</td><td>DEFAULT 0</td><td>Jumlah estimasi siswa saat booking</td></tr>
+                  <tr><td class="font-mono">teacherCount</td><td class="font-mono">INTEGER</td><td>DEFAULT 0</td><td>Jumlah guru pendamping (bebas biaya)</td></tr>
+                  <tr><td class="font-mono">selectedActivities</td><td class="font-mono">TEXT</td><td>NULLABLE</td><td>JSON Array 2 nama aktivitas lab yang dipilih</td></tr>
+                  <tr><td class="font-mono">status</td><td class="font-mono">VARCHAR(30)</td><td>DEFAULT 'PENDING_REVIEW'</td><td>Status operasional alur booking</td></tr>
+                  <tr><td class="font-mono">registrationFee</td><td class="font-mono">DECIMAL(10,2)</td><td>DEFAULT 100000.00</td><td>Nominal flat registrasi awal per booking</td></tr>
+                  <tr><td class="font-mono">registrationInvoiceNo</td><td class="font-mono">VARCHAR(50)</td><td>NULLABLE</td><td>Nomor dokumen Invoice 1 (INV-REG-...)</td></tr>
+                  <tr><td class="font-mono">registrationPaymentStatus</td><td class="font-mono">VARCHAR(20)</td><td>DEFAULT 'UNPAID'</td><td>UNPAID / SUBMITTED / VERIFIED / REJECTED</td></tr>
+                  <tr><td class="font-mono">registrationProofUrl</td><td class="font-mono">TEXT</td><td>NULLABLE</td><td>Tautan/path berkas bukti transfer registrasi</td></tr>
+                  <tr><td class="font-mono">locationInvoiceNo</td><td class="font-mono">VARCHAR(50)</td><td>NULLABLE</td><td>Nomor dokumen Invoice 2 (INV-LOK-...)</td></tr>
+                  <tr><td class="font-mono">actualStudentCount</td><td class="font-mono">INTEGER</td><td>NULLABLE</td><td>Jumlah aktual siswa yang hadir di lokasi</td></tr>
+                  <tr><td class="font-mono">actualPricePerStudent</td><td class="font-mono">DECIMAL(10,2)</td><td>NULLABLE</td><td>Snapshot harga per anak saat kunjungan</td></tr>
+                  <tr><td class="font-mono">locationPaymentTotal</td><td class="font-mono">DECIMAL(10,2)</td><td>NULLABLE</td><td>Total pelunasan = siswa aktual &times; harga paket</td></tr>
+                  <tr><td class="font-mono">locationPaymentStatus</td><td class="font-mono">VARCHAR(20)</td><td>DEFAULT 'UNPAID'</td><td>Status pelunasan: UNPAID / PAID (Lunas)</td></tr>
+                  <tr><td class="font-mono">locationRecordedByName</td><td class="font-mono">VARCHAR(100)</td><td>NULLABLE</td><td>Nama petugas Keuangan pencatat pelunasan</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 4.2.3 HASIL PERANCANGAN ANTARMUKA PENGGUNA -->
+        <!-- ========================================== -->
+        <div id="sec-4-2-3" class="mt-8 pt-6 border-t border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <div>
+              <span class="text-xs font-bold text-indigo-600 tracking-wider uppercase">Sub-Bab 4.2.3</span>
+              <h3 class="text-xl font-bold text-slate-900">4.2.3 Hasil Perancangan Antarmuka Pengguna (UI/UX) dan Sitemap</h3>
+            </div>
+            <button onclick="copySectionText('text-4-2-3')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition no-print">
+              📋 Salin Teks
+            </button>
+          </div>
+
+          <div id="text-4-2-3" class="academic-text text-sm text-slate-700 space-y-4">
+            <p>
+              Perancangan antarmuka dirancang responsif mengikuti kaidah <em>User-Centered Design</em> (UCD). Struktur pohon navigasi antarmuka dipetakan ke dalam <em>Site Map Diagram</em> yang memisahkan halaman publik, portal pengguna, portal pengelola admin, dan portal keuangan.
+            </p>
+
+            <div class="my-6 bg-slate-50 p-4 md:p-6 rounded-2xl border border-slate-200 diagram-card">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-3 pb-2 border-b border-slate-200">
+                <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">Gambar 4.6 Diagram Alur Navigasi Antarmuka (Site Map Sistem)</span>
+                <div class="flex gap-2 no-print">
+                  <button onclick="downloadDiagramAsPng('diagram-sitemap', 'Gambar_4.6_Site_Map_Antarmuka')" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow transition cursor-pointer">
+                    📥 Download PNG (HD)
+                  </button>
+                  <button onclick="downloadDiagramAsSvg('diagram-sitemap', 'Gambar_4.6_Site_Map_Antarmuka')" class="px-3 py-1 bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold rounded-lg shadow transition cursor-pointer">
+                    📥 Download SVG
+                  </button>
+                </div>
+              </div>
+              <div id="diagram-sitemap" class="diagram-container flex justify-center overflow-x-auto bg-white p-4 rounded-xl border border-slate-100">
+                <pre class="mermaid">
+flowchart TD
+    Root["Aplikasi Web Kunjungan Edukasi POLINELA"]
+
+    subgraph PublicPages ["Halaman Publik"]
+        Home["Beranda Utama (Home)"]
+        Katalog["Katalog Paket dan 14 Aktivitas"]
+        AuthPublic["Login / Daftar Pengunjung (/login)"]
+        StaffLogin["Portal Login Khusus Staff (/staff/login)"]
+    end
+
+    subgraph UserPages ["Portal Pengunjung / Pemesan (Role User)"]
+        UserDash["Dashboard Pemesan"]
+        Wizard["Wizard Reservasi (6 Langkah Terpadu)"]
+        PaymentPage["Pembayaran Registrasi Awal (Rp 100.000)"]
+        Invoice1View["Modal Cetak / PDF Invoice 1 (Registrasi)"]
+        Invoice2View["Modal Cetak / PDF Invoice 2 (Lokasi Lunas)"]
+    end
+
+    subgraph AdminPages ["Portal Pengelola UPB (Role Admin)"]
+        AdminDash["Dashboard Pengelola Admin"]
+        TabMetrik["1. Overview Metrik Operasional"]
+        TabBooking["2. Manajemen Persetujuan Booking"]
+        TabJadwal["3. Kalender Slot Kuota Harian"]
+        TabPaket["4. Manajemen Paket dan Aktivitas"]
+        TabUser["5. Manajemen Pengguna dan Rekap Sekolah"]
+    end
+
+    subgraph KeuanganPages ["Portal Keuangan Polinela (Role Keuangan)"]
+        KeuanganDash["Dashboard Keuangan Polinela"]
+        TabRegKeu["1. Verifikasi Bukti Registrasi Awal"]
+        TabLokasiKeu["2. Pencatatan Peserta Aktual dan Pelunasan Lokasi"]
+        TabLaporanKeu["3. Laporan Keuangan Riil dan Ekspor CSV"]
+        ModalInvLokasi["Cetak Invoice Pembayaran Lokasi Resmi"]
+    end
+
+    Root --> Home
+    Root --> Katalog
+    Root --> AuthPublic
+    Root --> StaffLogin
+
+    AuthPublic --> UserDash
+    UserDash --> Wizard
+    UserDash --> PaymentPage
+    UserDash --> Invoice1View
+    UserDash --> Invoice2View
+
+    StaffLogin --> AdminDash
+    AdminDash --> TabMetrik
+    AdminDash --> TabBooking
+    AdminDash --> TabJadwal
+    AdminDash --> TabPaket
+    AdminDash --> TabUser
+
+    StaffLogin --> KeuanganDash
+    KeuanganDash --> TabRegKeu
+    KeuanganDash --> TabLokasiKeu
+    KeuanganDash --> TabLaporanKeu
+    TabLokasiKeu --> ModalInvLokasi
+                </pre>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 4.3 HASIL IMPLEMENTASI SISTEM -->
+    <!-- ========================================== -->
+    <section id="sec-4-3" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="p-6 md:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4 pb-4 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-bold text-blue-600 tracking-wider uppercase">Sub-Bab 4.3</span>
+            <h2 class="text-2xl font-black text-slate-900">4.3 Hasil Implementasi Sistem</h2>
+          </div>
+          <button onclick="copySectionText('text-4-3')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition no-print">
+            📋 Salin Teks
+          </button>
+        </div>
+
+        <div id="text-4-3" class="academic-text text-sm text-slate-700 space-y-4">
+          <p>
+            Implementasi sistem merupakan perwujudan rancangan perangkat lunak ke dalam baris kode nyata yang siap dioperasikan. Hasil implementasi dibagi ke dalam tiga antarmuka fungsional sesuai peran pengguna:
+          </p>
+
+          <!-- 4.3.1 Halaman Pengunjung -->
+          <div id="sec-4-3-1" class="mt-6 pt-4 border-t border-slate-100">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-2">4.3.1 Hasil Implementasi Halaman Pengunjung (Pemesan)</h3>
+            <p>
+              Halaman pengunjung dirancang dengan antarmuka modern yang memudahkan pihak sekolah dalam merencanakan kunjungan edukatif. Fitur-fitur yang terimplementasi meliputi:
+            </p>
+            <ol class="list-decimal list-outside pl-5 space-y-2 text-xs">
+              <li><strong>Beranda dan Navigasi Header:</strong> Memuat logo resmi Unit Pengelola Bisnis Polinela dan BLU Speed, navigasi katalog, tombol gabungan <em>Masuk / Daftar</em>, tombol pintas <em>Login Staff</em>, dan tombol <em>Booking Sekarang</em>.</li>
+              <li><strong>Katalog 14 Aktivitas Laboratorium Terapan:</strong> Mengelompokkan aktivitas ke dalam 4 bidang unggulan: Pertanian (Menanam Sayur, Panen Sayur, Menyemai Tanaman Hias), Pangan & Kreativitas (Membuat Roti, Mengolah Susu Kedelai, Pengolahan Sari Buah), Peternakan (Pengenalan Kambing Boer, Produksi Telur Omega-3), dan Perikanan Terpadu (Budidaya Ikan Air Tawar, Kolam Edukasi Aquaponik).</li>
+              <li><strong>Wizard Reservasi 6 Langkah:</strong> Memandu pemesan secara bertahap mulai dari identitas sekolah, tanggal dan slot waktu, pemilihan paket, pemilihan tepat 2 aktivitas laboratorium, hingga peninjauan skema biaya dua tahap.</li>
+              <li><strong>Halaman Pembayaran Registrasi Awal:</strong> Menampilkan instruksi transfer flat Rp100.000 ke rekening resmi Bank BNI (7102525626 a.n. Rek BLU Polinela) dengan tombol salin nomor rekening instan, preview berkas bukti, dan pengunggahan berkas secara aman.</li>
+              <li><strong>Dashboard Pemesan & Modal Dua Invoice:</strong> Menyajikan kartu progres tahapan booking, status verifikasi bukti registrasi, tombol akses dokumen <em>Invoice 1: Registrasi Awal</em> (Rp100.000), serta dokumen <em>Invoice 2: Pembayaran Lokasi</em> (berstatus LUNAS setelah diverifikasi di hari kunjungan).</li>
+            </ol>
+          </div>
+
+          <!-- 4.3.2 Halaman Pengelola (Admin) -->
+          <div id="sec-4-3-2" class="mt-6 pt-4 border-t border-slate-100">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-2">4.3.2 Hasil Implementasi Halaman Pengelola (Admin)</h3>
+            <p>
+              Halaman pengelola Admin (<code>/admin</code>) berfungsi sebagai pusat kendali operasional kunjungan UPB Polinela dengan komponen modular:
+            </p>
+            <ol class="list-decimal list-outside pl-5 space-y-2 text-xs">
+              <li><strong>Overview Statistik Operasional:</strong> Ringkasan metrik jumlah pemesanan masuk, total kunjungan bulan berjalan, slot kalender terisi, dan status persetujuan.</li>
+              <li><strong>Manajemen & Filter Permohonan Booking:</strong> Tabel terpadu seluruh pemesanan dengan fitur pencarian kode booking/nama sekolah, filter status (Pending Review, Approved, Confirmed, Completed, Rejected), tombol konfirmasi jadwal, tombol permintaan revisi jadwal, serta tombol pembatalan.</li>
+              <li><strong>Kalender dan Manajemen Kuota Slot:</strong> Kalender visual penentu kuota maksimal rombongan per sesi waktu (pagi pukul 08:00 - 11:30 dan siang pukul 13:00 - 15:30) guna mencegah bentrok jadwal di laboratorium.</li>
+              <li><strong>Manajemen Paket & Master Aktivitas:</strong> Antarmuka pengelolaan data paket edukasi (harga per siswa, fasilitas) dan ketersediaan 14 aktivitas laboratorium.</li>
+              <li><strong>Manajemen Pengguna & Rekap Sekolah:</strong> Pemantauan akun sekolah terdaftar, riwayat keikutsertaan sekolah, serta fungsi kontrol status aktif akun pengguna.</li>
+            </ol>
+          </div>
+
+          <!-- 4.3.3 Halaman Pimpinan (Dashboard Keuangan Polinela) -->
+          <div id="sec-4-3-3" class="mt-6 pt-4 border-t border-slate-100">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-2">4.3.3 Hasil Implementasi Halaman Pimpinan (Dashboard Keuangan Polinela)</h3>
+            <p>
+              Sesuai hasil revisi sistem, modul analitik pimpinan diintegrasikan ke dalam <strong>Dashboard Keuangan Polinela</strong> (<code>/keuangan</code>). Dashboard ini mengelola transaksi riil dan menyajikan laporan akuntansi pendapatan UPB:
+            </p>
+            <ol class="list-decimal list-outside pl-5 space-y-2 text-xs">
+              <li><strong>Metrik Pendapatan Riil Terpisah:</strong> Menampilkan ringkasan total pendapatan riil yang benar-benar diterima, dengan pemisahan tegas antara Pendapatan Registrasi Awal (hanya dari transaksi berstatus Terverifikasi) dan Pendapatan Pembayaran Lokasi (hanya dari transaksi berstatus LUNAS).</li>
+              <li><strong>Tab Verifikasi Registrasi Awal:</strong> Tabel interaktif peninjauan mutasi transfer Rp100.000 dengan modal pratinjau bukti transfer gambar/PDF, tombol verifikasi sah yang otomatis mengonfirmasi jadwal booking, dan tombol penolakan ber-catatan wajib agar pemesan dapat mengunggah ulang bukti yang sah.</li>
+              <li><strong>Tab Pembayaran Lokasi (Hari Kunjungan):</strong> Formulir pencatatan kehadiran riil siswa saat hari H. Sistem secara otomatis mengalikan jumlah siswa aktual dengan tarif resmi paket, menetapkan guru/pendamping bebas biaya (Rp0), dan mengubah status pembayaran menjadi LUNAS.</li>
+              <li><strong>Penerbitan Dokumen Invoice Lokasi:</strong> Menerbitkan dokumen resmi Invoice Pembayaran Lokasi lengkap dengan kop resmi BLU Polinela, nomor invoice unik, rincian biaya, tanggal bayar, metode bayar (Tunai/QRIS), dan nama petugas pencatat.</li>
+              <li><strong>Tab Laporan & Ekspor CSV:</strong> Fasilitas visualisasi grafik tren transaksi per periode, filter rentang tanggal fleksibel, tombol cetak PDF, serta tombol ekspor data lengkap berformat CSV kompatibel Microsoft Excel.</li>
+            </ol>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 4.4 HASIL PENGUJIAN SISTEM -->
+    <!-- ========================================== -->
+    <section id="sec-4-4" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="p-6 md:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4 pb-4 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-bold text-blue-600 tracking-wider uppercase">Sub-Bab 4.4</span>
+            <h2 class="text-2xl font-black text-slate-900">4.4 Hasil Pengujian Sistem</h2>
+          </div>
+          <button onclick="copySectionText('text-4-4')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition no-print">
+            📋 Salin Teks
+          </button>
+        </div>
+
+        <div id="text-4-4" class="academic-text text-sm text-slate-700 space-y-4">
+          
+          <!-- 4.4.1 Metode Pengujian -->
+          <div id="sec-4-4-1">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-2">4.4.1 Metode Pengujian Sistem (Black Box Testing)</h3>
+            <p>
+              Pengujian sistem dilakukan menggunakan metode <strong>Black Box Testing</strong> berbasis pengujian fungsionalitas (<em>Boundary Value Analysis</em> dan <em>Equivalence Partitioning</em>). Metode ini berfokus pada validasi masukan data dan keluaran sistem tanpa harus memeriksa struktur internal kode program, memastikan bahwa seluruh persyaratan fungsional perangkat lunak bekerja sesuai spesifikasi kebutuhan yang telah ditetapkan.
+            </p>
+          </div>
+
+          <!-- 4.4.2 Pengujian Halaman Pengunjung -->
+          <div id="sec-4-4-2" class="mt-6">
+            <h3 class="text-base font-bold text-slate-900 mb-2">4.4.2 Pengujian Halaman Pengunjung</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs table-academic">
+                <thead>
+                  <tr>
+                    <th class="w-16">Kode Uji</th>
+                    <th class="w-48">Skenario Pengujian</th>
+                    <th>Data Masukan</th>
+                    <th>Hasil yang Diharapkan</th>
+                    <th class="w-20">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="font-mono text-center">TC-USR-01</td>
+                    <td>Registrasi Akun Pemesan</td>
+                    <td>Nama, email, nomor HP, nama sekolah, password &gt; 6 karakter</td>
+                    <td>Akun berhasil dibuat, sistem menghasilkan token JWT dan mengarahkan ke dashboard</td>
+                    <td class="text-center font-bold text-emerald-600">VALID</td>
+                  </tr>
+                  <tr>
+                    <td class="font-mono text-center">TC-USR-02</td>
+                    <td>Login Pengunjung dengan Kredensial Valid</td>
+                    <td>Email dan kata sandi terdaftar</td>
+                    <td>Login berhasil dan sistem mengarahkan ke Dashboard Pemesan (/dashboard)</td>
+                    <td class="text-center font-bold text-emerald-600">VALID</td>
+                  </tr>
+                  <tr>
+                    <td class="font-mono text-center">TC-USR-03</td>
+                    <td>Pengunjung Login Menggunakan Akun Staff</td>
+                    <td>Email staff (admin@polinela.ac.id) pada portal /login</td>
+                    <td>Sistem menolak dengan pesan "Email atau kata sandi tidak sesuai" tanpa membocorkan data</td>
+                    <td class="text-center font-bold text-emerald-600">VALID</td>
+                  </tr>
+                  <tr>
+                    <td class="font-mono text-center">TC-USR-04</td>
+                    <td>Pemilihan 2 Aktivitas Laboratorium</td>
+                    <td>Memilih tepat 2 aktivitas pada langkah wizard</td>
+                    <td>Pilihan tersimpan dalam array JSON; sistem mencegah jika memilih &lt; 2 atau &gt; 2 aktivitas</td>
+                    <td class="text-center font-bold text-emerald-600">VALID</td>
+                  </tr>
+                  <tr>
+                    <td class="font-mono text-center">TC-USR-05</td>
+                    <td>Pengiriman Reservasi Kunjungan</td>
+                    <td>Formulir lengkap 6 langkah wizard</td>
+                    <td>Reservasi tersimpan, status booking = PENDING_REVIEW, kode unik terbentuk</td>
+                    <td class="text-center font-bold text-emerald-600">VALID</td>
+                  </tr>
+                  <tr>
+                    <td class="font-mono text-center">TC-USR-06</td>
+                    <td>Pembayaran Registrasi Awal Terkunci</td>
+                    <td>Membuka halaman pembayaran booking</td>
+                    <td>Nominal terkunci Rp100.000, rekening tujuan hanya BNI 7102525626 a.n. Rek BLU Polinela</td>
+                    <td class="text-center font-bold text-emerald-600">VALID</td>
+                  </tr>
+                  <tr>
+                    <td class="font-mono text-center">TC-USR-07</td>
+                    <td>Unggah Bukti Transfer Registrasi</td>
+                    <td>Berkas gambar bukti transfer ukuran &lt; 5MB</td>
+                    <td>Bukti terunggah, status registrasi menjadi SUBMITTED dan status booking PAYMENT_SUBMITTED</td>
+                    <td class="text-center font-bold text-emerald-600">VALID</td>
+                  </tr>
+                  <tr>
+                    <td class="font-mono text-center">TC-USR-08</td>
+                    <td>Cetak Dokumen Invoice 1 & Invoice 2</td>
+                    <td>Klik tombol cetak pada modal invoice</td>
+                    <td>Dialog print browser terbuka, memuat kop surat resmi UPB BLU Polinela</td>
+                    <td class="text-center font-bold text-emerald-600">VALID</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 4.4.3 Pengujian Halaman Admin -->
+          <div id="sec-4-4-3" class="mt-6">
+            <h3 class="text-base font-bold text-slate-900 mb-2">4.4.3 Pengujian Halaman Pengelola (Admin)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs table-academic">
+                <thead>
+                  <tr>
+                    <th class="w-16">Kode Uji</th>
+                    <th class="w-48">Skenario Pengujian</th>
+                    <th>Data Masukan</th>
+                    <th>Hasil yang Diharapkan</th>
+                    <th class="w-20">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="font-mono text-center">TC-ADM-01</td>
+                    <td>Login Staff Portal Khusus</td>
+                    <td>Email admin@polinela.ac.id dan kata sandi staff</td>
+                    <td>Login berhasil melalui endpoint /api/auth/staff/login dan diarahkan ke /admin</td>
+                    <td class="text-center font-bold text-emerald-600">VALID</td>
+                  </tr>
+                  <tr>
+                    <td class="font-mono text-center">TC-ADM-02</td>
+                    <td>Proteksi Rate Limiter Login Staff</td>
+                    <td>Percobaan login gagal berturut-turut lebih dari 5 kali</td>
+                    <td>Sistem memblokir permintaan dengan status HTTP 429 (Too Many Requests) selama 15 menit</td>
+                    <td class="text-center font-bold text-emerald-600">VALID</td>
+                  </tr>
+                  <tr>
+                    <td class="font-mono text-center">TC-ADM-03</td>
+                    <td>Persetujuan Permohonan Booking</td>
+                    <td>Klik tombol "Setujui" pada booking PENDING_REVIEW</td>
+                    <td>Status berubah menjadi APPROVED, memicu penerbitan Invoice 1 Registrasi Awal</td>
+                    <td class="text-center font-bold text-emerald-600">VALID</td>
+                  </tr>
+                  <tr>
+                    <td class="font-mono text-center">TC-ADM-04</td>
+                    <td>Pengaturan Kuota Slot Harian</td>
+                    <td>Pembaruan kapasitas sesi kunjungan kalender</td>
+                    <td>Slot kuota terupdate di database dan tercermin realtime pada form reservasi pemesan</td>
+                    <td class="text-center font-bold text-emerald-600">VALID</td>
+                  </tr>
+                  <tr>
+                    <td class="font-mono text-center">TC-ADM-05</td>
+                    <td>Manajemen CRUD Paket & Aktivitas</td>
+                    <td>Tambah / edit paket edukasi dan tarif resmi</td>
+                    <td>Data paket terupdate; perubahan tercatat aman tanpa merusak riwayat booking lama</td>
+                    <td class="text-center font-bold text-emerald-600">VALID</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 4.4.4 Pengujian Halaman Pimpinan (Keuangan) -->
+          <div id="sec-4-4-4" class="mt-6">
+            <h3 class="text-base font-bold text-slate-900 mb-2">4.4.4 Pengujian Halaman Pimpinan (Dashboard Keuangan Polinela)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs table-academic">
+                <thead>
+                  <tr>
+                    <th class="w-16">Kode Uji</th>
+                    <th class="w-48">Skenario Pengujian</th>
+                    <th>Data Masukan</th>
+                    <th>Hasil yang Diharapkan</th>
+                    <th class="w-20">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="font-mono text-center">TC-KEU-01</td>
+                    <td>Login Role Keuangan</td>
+                    <td>Email keuangan@polinela.ac.id dan kata sandi staff</td>
+                    <td>Login berhasil dan sistem secara otomatis mengarahkan ke /keuangan</td>
+                    <td class="text-center font-bold text-emerald-600">VALID</td>
+                  </tr>
+                  <tr>
+                    <td class="font-mono text-center">TC-KEU-02</td>
+                    <td>Verifikasi Bukti Transfer Registrasi</td>
+                    <td>Klik tombol verifikasi pada bukti transfer</td>
+                    <td>Status registrasi menjadi VERIFIED, status booking menjadi CONFIRMED, jadwal kunjungan sah</td>
+                    <td class="text-center font-bold text-emerald-600">VALID</td>
+                  </tr>
+                  <tr>
+                    <td class="font-mono text-center">TC-KEU-03</td>
+                    <td>Penolakan Bukti Transfer dengan Catatan</td>
+                    <td>Klik tombol tolak dengan mengisi alasan penolakan</td>
+                    <td>Status registrasi menjadi REJECTED, alasan tersimpan, pemesan dapat upload ulang</td>
+                    <td class="text-center font-bold text-emerald-600">VALID</td>
+                  </tr>
+                  <tr>
+                    <td class="font-mono text-center">TC-KEU-04</td>
+                    <td>Pencatatan Peserta Aktual di Lokasi</td>
+                    <td>Input jumlah siswa hadir (misal 35 siswa) dan metode tunai</td>
+                    <td>Sistem menghitung total biaya (35 &times; tarif paket), guru gratis (Rp0), dan status menjadi LUNAS</td>
+                    <td class="text-center font-bold text-emerald-600">VALID</td>
+                  </tr>
+                  <tr>
+                    <td class="font-mono text-center">TC-KEU-05</td>
+                    <td>Penerbitan Invoice 2 Pembayaran Lokasi</td>
+                    <td>Klik buka invoice lokasi setelah pelunasan</td>
+                    <td>Dokumen Invoice 2 menampilkan rincian siswa aktual, guru gratis, bertanda LUNAS dan petugas pencatat</td>
+                    <td class="text-center font-bold text-emerald-600">VALID</td>
+                  </tr>
+                  <tr>
+                    <td class="font-mono text-center">TC-KEU-06</td>
+                    <td>Agregasi Pendapatan Riil Dashboard</td>
+                    <td>Mengakses dashboard keuangan dengan filter periode</td>
+                    <td>Hanya transaksi terverifikasi dan lunas yang dijumlahkan; registrasi dan lokasi dipisah rapi</td>
+                    <td class="text-center font-bold text-emerald-600">VALID</td>
+                  </tr>
+                  <tr>
+                    <td class="font-mono text-center">TC-KEU-07</td>
+                    <td>Ekspor Rekapitulasi ke Berkas CSV</td>
+                    <td>Klik tombol "Ekspor CSV"</td>
+                    <td>Berkas .csv terunduh otomatis memuat data seluruh kolom transaksi siap dianalisis di Excel</td>
+                    <td class="text-center font-bold text-emerald-600">VALID</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 4.4.5 Rekapitulasi Hasil Pengujian -->
+          <div id="sec-4-4-5" class="mt-6">
+            <h3 class="text-base font-bold text-slate-900 mb-2">4.4.5 Rekapitulasi Hasil Pengujian Sistem</h3>
+            <p>
+              Berdasarkan seluruh butir uji fungsional yang telah dieksekusi pada lingkungan pengujian, diperoleh hasil rekapitulasi persentase keberhasilan sistem sebagai berikut:
+            </p>
+            <div class="overflow-x-auto my-3">
+              <table class="w-full text-xs table-academic">
+                <thead>
+                  <tr>
+                    <th>Modul Pengujian</th>
+                    <th class="w-28">Jumlah Kasus Uji</th>
+                    <th class="w-28">Jumlah Berhasil</th>
+                    <th class="w-28">Jumlah Gagal</th>
+                    <th class="w-32">Tingkat Kelayakan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="font-bold">Modul Pengunjung (Pemesan)</td>
+                    <td class="text-center">8</td>
+                    <td class="text-center text-emerald-600 font-bold">8</td>
+                    <td class="text-center">0</td>
+                    <td class="text-center font-bold text-emerald-600">100%</td>
+                  </tr>
+                  <tr>
+                    <td class="font-bold">Modul Pengelola (Admin)</td>
+                    <td class="text-center">5</td>
+                    <td class="text-center text-emerald-600 font-bold">5</td>
+                    <td class="text-center">0</td>
+                    <td class="text-center font-bold text-emerald-600">100%</td>
+                  </tr>
+                  <tr>
+                    <td class="font-bold">Modul Pimpinan / Keuangan Polinela</td>
+                    <td class="text-center">7</td>
+                    <td class="text-center text-emerald-600 font-bold">7</td>
+                    <td class="text-center">0</td>
+                    <td class="text-center font-bold text-emerald-600">100%</td>
+                  </tr>
+                  <tr class="bg-slate-100 font-bold">
+                    <td class="text-center">TOTAL KESELURUHAN</td>
+                    <td class="text-center">20</td>
+                    <td class="text-center text-emerald-600">20</td>
+                    <td class="text-center">0</td>
+                    <td class="text-center text-emerald-600">100% (Sangat Layak)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 4.5 PEMBAHASAN -->
+    <!-- ========================================== -->
+    <section id="sec-4-5" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="p-6 md:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4 pb-4 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-bold text-blue-600 tracking-wider uppercase">Sub-Bab 4.5</span>
+            <h2 class="text-2xl font-black text-slate-900">4.5 Pembahasan</h2>
+          </div>
+          <button onclick="copySectionText('text-4-5')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition no-print">
+            📋 Salin Teks
+          </button>
+        </div>
+
+        <div id="text-4-5" class="academic-text text-sm text-slate-700 space-y-4">
+          
+          <div id="sec-4-5-1">
+            <h3 class="text-base font-bold text-slate-900 mb-1">4.5.1 Pembahasan Hasil Pengembangan Sistem</h3>
+            <p>
+              Hasil pengembangan sistem membuktikan bahwa penerapan arsitektur perangkat lunak berbasis <em>REST API</em> dengan pemisahan tegas antara komponen <em>frontend</em> dan <em>backend</em> menghasilkan sistem informasi yang lincah, aman, dan mudah dikembangkan lebih lanjut. Pemanfaatan React 19 dan Tailwind CSS v4 memberikan waktu muat halaman yang sangat cepat (waktu kompilasi Vite sebesar 1,36 detik), sementara Express.js dan Sequelize ORM memastikan integritas relasional data transaksi tanpa terjadi kebocoran memori atau keterikatan format yang kaku.
+            </p>
+          </div>
+
+          <div id="sec-4-5-2" class="mt-4">
+            <h3 class="text-base font-bold text-slate-900 mb-1">4.5.2 Pembahasan Fitur Pengunjung</h3>
+            <p>
+              Implementasi wizard 6 langkah berhasil menyederhanakan alur reservasi kunjungan yang sebelumnya rumit. Pihak sekolah kini dapat secara mandiri memilih tanggal yang tidak bentrok dengan sekolah lain berkat adanya validasi kalender kuota harian. Skema alur pembayaran registrasi flat Rp100.000 terbukti meningkatkan rasa aman bagi pihak sekolah, karena sekolah tidak lagi dibebani kewajiban mentransfer seluruh biaya peserta di muka sebelum hari kunjungan tiba.
+            </p>
+          </div>
+
+          <div id="sec-4-5-3" class="mt-4">
+            <h3 class="text-base font-bold text-slate-900 mb-1">4.5.3 Pembahasan Fitur Pengelola (Admin)</h3>
+            <p>
+              Pemisahan tugas operasional pengelolaan jadwal dan master paket pada modul Admin memberikan kemudahan bagi staf sekretariat UPB Polinela. Pengelola dapat memantau permohonan reservasi yang masuk, menolak jadwal yang bertabrakan dengan agenda akademik internal kampus, serta memperbarui deskripsi fasilitas 14 laboratorium terapan tanpa perlu menyentuh basis data secara langsung.
+            </p>
+          </div>
+
+          <div id="sec-4-5-4" class="mt-4">
+            <h3 class="text-base font-bold text-slate-900 mb-1">4.5.4 Pembahasan Dashboard Pimpinan / Keuangan</h3>
+            <p>
+              Integrasi peran Keuangan Polinela sebagai pengelola transaksi riil menjawab permasalahan transparansi akuntansi BLU Polinela. Dashboard keuangan tidak lagi menampilkan angka perkiraan atau transaksi yang belum tentu terbayar, melainkan hanya menghitung kas yang benar-benar masuk berdasarkan bukti transfer BNI yang telah terverifikasi dan pelunasan kehadiran siswa di lokasi. Hal ini mencegah terjadinya distorsi laporan keuangan antara sistem digital dengan buku kas penerimaan resmi UPB.
+            </p>
+          </div>
+
+          <div id="sec-4-5-5" class="mt-4">
+            <h3 class="text-base font-bold text-slate-900 mb-1">4.5.5 Kesesuaian Hasil dengan Tujuan Penelitian</h3>
+            <p>
+              Berdasarkan rumusan masalah dan tujuan penelitian yang telah dirumuskan pada Bab I, dilakukan evaluasi pencapaian hasil pengembangan sistem sebagaimana ditunjukkan pada Tabel 4.14 berikut:
+            </p>
+            <div class="overflow-x-auto my-3">
+              <table class="w-full text-xs table-academic">
+                <thead>
+                  <tr>
+                    <th class="w-12">No</th>
+                    <th class="w-64">Tujuan Penelitian</th>
+                    <th>Hasil yang Dicapai dalam Sistem</th>
+                    <th class="w-28">Status Capaian</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="text-center font-bold">1</td>
+                    <td>Merancang dan membangun sistem informasi reservasi eduwisata berbasis web di Polinela.</td>
+                    <td>Sistem berbasis web modern (React 19 + Node.js) telah selesai dibangun dan berfungsi penuh pada domain lokal dan siap rilis produksi.</td>
+                    <td class="text-center font-bold text-emerald-600">TERCAPAI (100%)</td>
+                  </tr>
+                  <tr>
+                    <td class="text-center font-bold">2</td>
+                    <td>Menerapkan sistem pembayaran dua tahap dengan pemisahan registrasi awal dan pembayaran lokasi.</td>
+                    <td>Berhasil diimplementasikan: Registrasi Rp100.000 online via BNI 7102525626 dan pelunasan peserta riil di lokasi pada hari kunjungan.</td>
+                    <td class="text-center font-bold text-emerald-600">TERCAPAI (100%)</td>
+                  </tr>
+                  <tr>
+                    <td class="text-center font-bold">3</td>
+                    <td>Menyediakan dokumen invoice terpisah dan sah bagi akuntansi institusi.</td>
+                    <td>Berhasil menerbitkan Invoice 1 (Registrasi Awal) dan Invoice 2 (Pembayaran Lokasi LUNAS) berstandar resmi kop surat UPB BLU Polinela.</td>
+                    <td class="text-center font-bold text-emerald-600">TERCAPAI (100%)</td>
+                  </tr>
+                  <tr>
+                    <td class="text-center font-bold">4</td>
+                    <td>Menyediakan dashboard pelaporan analitik berbasis data nyata bagi pengambil keputusan.</td>
+                    <td>Dashboard Keuangan Polinela menyajikan agregasi kas nyata, filter periode tanggal fleksibel, serta ekspor format CSV dan PDF.</td>
+                    <td class="text-center font-bold text-emerald-600">TERCAPAI (100%)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="sec-4-5-6" class="mt-4">
+            <h3 class="text-base font-bold text-slate-900 mb-1">4.5.6 Kendala dan Solusi Pengembangan Sistem</h3>
+            <p>
+              Selama proses perancangan, implementasi, dan pengujian sistem, dijumpai beberapa tantangan teknis yang berhasil diatasi melalui solusi sistematis:
+            </p>
+            <div class="overflow-x-auto my-3">
+              <table class="w-full text-xs table-academic">
+                <thead>
+                  <tr>
+                    <th class="w-12">No</th>
+                    <th class="w-64">Kendala yang Dihadapi</th>
+                    <th>Solusi Pemecahan Masalah</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="text-center font-bold">1</td>
+                    <td>Risiko pembobolan pada akses portal staff internal bila bercampur dengan halaman pendaftaran publik.</td>
+                    <td>Membuat endpoint autentikasi terpisah (<code>/api/auth/staff/login</code>) dengan proteksi <em>in-memory rate limiting</em> dan menyembunyikan form registrasi dari portal staff.</td>
+                  </tr>
+                  <tr>
+                    <td class="text-center font-bold">2</td>
+                    <td>Perbedaan antara jumlah anak yang didaftarkan saat booking daring dengan jumlah anak riil yang hadir di hari kunjungan.</td>
+                    <td>Menerapkan skema pembayaran dua tahap: booking hanya membayar registrasi awal flat Rp100.000, sedangkan biaya anak baru dihitung dan dilunasi di lokasi sesuai kehadiran fisik.</td>
+                  </tr>
+                  <tr>
+                    <td class="text-center font-bold">3</td>
+                    <td>Kebutuhan cetak invoice yang presisi tanpa elemen navigasi website yang mengganggu saat dicetak ke kertas atau PDF.</td>
+                    <td>Menerapkan media query CSS <code>@media print</code> pada komponen <code>InvoiceModal.jsx</code> yang secara otomatis menyembunyikan tombol aksi dan menata margin dokumen resmi.</td>
+                  </tr>
+                  <tr>
+                    <td class="text-center font-bold">4</td>
+                    <td>Pembaruan skema basis data SQLite tanpa menghapus rekaman data pemesanan yang telah ada sebelumnya.</td>
+                    <td>Mengembangkan skrip migrasi non-destruktif <code>migrate_payment_v2.js</code> menggunakan method <code>queryInterface.describeTable</code> dan <code>addColumn</code> secara idempotent.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Script Helper for Mermaid Rendering, Copy Text, and PNG/SVG Export -->
+  <script>
+    // Initialize Mermaid
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      fontFamily: 'system-ui, sans-serif',
+      flowchart: { htmlLabels: false }
+    });
+
+    // Toast Notification Helper
+    function showToast(message, isSuccess = true) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      const toastIcon = document.getElementById('toastIcon');
+      toastMsg.innerText = message;
+      toastIcon.innerText = isSuccess ? '✅' : 'ℹ️';
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2500);
+    }
+
+    // Copy Section Text
+    function copySectionText(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const textToCopy = el.innerText || el.textContent;
+      navigator.clipboard.writeText(textToCopy).then(() => {
+        showToast('Teks sub-bab berhasil disalin ke clipboard!');
+      }).catch(() => {
+        showToast('Gagal menyalin teks.', false);
+      });
+    }
+
+    // Copy All Document Text
+    function copyAllDoc() {
+      const main = document.querySelector('main');
+      if (!main) return;
+      const textToCopy = main.innerText || main.textContent;
+      navigator.clipboard.writeText(textToCopy).then(() => {
+        showToast('Seluruh teks BAB IV berhasil disalin ke clipboard!');
+      }).catch(() => {
+        showToast('Gagal menyalin teks.', false);
+      });
+    }
+
+    // Trigger Download Fallback Link
+    function triggerDiagramDownload(blob, filename) {
+      const link = document.getElementById('downloadResult');
+      const previousUrl = link.getAttribute('href');
+      if (previousUrl && previousUrl.startsWith('blob:')) URL.revokeObjectURL(previousUrl);
+      const blobUrl = URL.createObjectURL(blob);
+      link.href = blobUrl;
+      link.download = filename;
+
+      const fallbackBox = document.getElementById('download-fallback');
+      fallbackBox.classList.remove('hidden');
+
+      const clickEvent = new MouseEvent('click', { view: window, bubbles: true, cancelable: true });
+      link.dispatchEvent(clickEvent);
+      showToast('Mengunduh diagram: ' + filename);
+    }
+
+    // Download Diagram as SVG
+    function downloadDiagramAsSvg(containerId, filename) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const svg = container.querySelector('svg');
+      if (!svg) {
+        showToast('Diagram belum selesai dirender.', false);
+        return;
+      }
+      const svgString = new XMLSerializer().serializeToString(svg);
+      const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      triggerDiagramDownload(svgBlob, (filename || 'diagram') + '.svg');
+    }
+
+    // Download Diagram as PNG (High-Resolution via Canvas)
+    function downloadDiagramAsPng(containerId, filename) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const svg = container.querySelector('svg');
+      if (!svg) {
+        showToast('Diagram belum selesai dirender.', false);
+        return;
+      }
+
+      const svgString = new XMLSerializer().serializeToString(svg);
+      const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const URLObj = window.URL || window.webkitURL || window;
+      const blobURL = URLObj.createObjectURL(svgBlob);
+
+      const image = new Image();
+      image.onload = function() {
+        const scale = 2.5; // High-DPI scale for sharp printing
+        const canvas = document.createElement('canvas');
+        canvas.width = (svg.clientWidth || 900) * scale;
+        canvas.height = (svg.clientHeight || 500) * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+        canvas.toBlob(function(pngBlob) {
+          URLObj.revokeObjectURL(blobURL);
+          if (pngBlob) {
+            triggerDiagramDownload(pngBlob, (filename || 'diagram') + '.png');
+          } else {
+            downloadDiagramAsSvg(containerId, filename);
+          }
+        }, 'image/png');
+      };
+
+      image.onerror = function() {
+        URLObj.revokeObjectURL(blobURL);
+        downloadDiagramAsSvg(containerId, filename);
+      };
+
+      image.src = blobURL;
+    }
+  </script>
+</body>
+</html>

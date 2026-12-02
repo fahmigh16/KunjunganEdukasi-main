@@ -1,0 +1,33 @@
+flowchart LR
+    User["Pengunjung / Sekolah"]
+    Admin["Admin UPB Polinela"]
+
+    subgraph SystemBoundary ["Sistem Reservasi Kunjungan Edukasi POLINELA"]
+        UC1["UC-01 Registrasi & Login Akun"]
+        UC2["UC-02 Lihat Katalog Paket & Aktivitas"]
+        UC3["UC-03 Cek Ketersediaan Slot Jadwal"]
+        UC4["UC-04 Buat Reservasi Kunjungan Wizard"]
+        UC5["UC-05 Revisi Data Pengajuan"]
+        UC6["UC-06 Unggah Bukti Transfer Pembayaran"]
+        UC7["UC-07 Pantau Status & Timeline Audit Trail"]
+        UC8["UC-08 Verifikasi Status Booking (Approve/Reject/Revisi)"]
+        UC9["UC-09 Verifikasi Bukti Pembayaran"]
+        UC10["UC-10 Manajemen Slot Kalender & Kuota"]
+        UC11["UC-11 Kelola Master Paket & Aktivitas"]
+        UC12["UC-12 Rekapitulasi Data & Laporan Sekolah"]
+    end
+
+    User --> UC1
+    User --> UC2
+    User --> UC3
+    User --> UC4
+    User --> UC5
+    User --> UC6
+    User --> UC7
+
+    Admin --> UC1
+    Admin --> UC8
+    Admin --> UC9
+    Admin --> UC10
+    Admin --> UC11
+    Admin --> UC12
