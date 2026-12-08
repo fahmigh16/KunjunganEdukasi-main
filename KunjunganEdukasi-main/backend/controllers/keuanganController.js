@@ -12,15 +12,15 @@ const buildDateWhere = (period, startDate, endDate) => {
 
   if (period === 'today') {
     where.visitDate = todayStr;
-  } else if (period === 'weekly') {
+  } else if (period === 'weekly' || period === 'this_week') {
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(today.getDate() - 7);
     const startStr = sevenDaysAgo.toISOString().slice(0, 10);
     where.visitDate = { [Op.gte]: startStr };
-  } else if (period === 'monthly') {
+  } else if (period === 'monthly' || period === 'this_month') {
     const monthStr = todayStr.slice(0, 7);
     where.visitDate = { [Op.like]: `${monthStr}%` };
-  } else if (period === 'yearly') {
+  } else if (period === 'yearly' || period === 'this_year') {
     const yearStr = todayStr.slice(0, 4);
     where.visitDate = { [Op.like]: `${yearStr}%` };
   } else if (period === 'custom') {
@@ -66,7 +66,7 @@ exports.getDashboardStats = async (req, res) => {
     });
 
     const allActivities = await Activity.findAll({ order: [['name', 'ASC']] });
-    const allPackages = await EducationalPackage.findAll({ order: [['id', 'ASC']] });
+    const allPackages = await EducationalPackage.findAll({ where: { isActive: true }, order: [['id', 'ASC']] });
 
     // 1. Ringkasan Registrasi Awal (Rp100.000)
     const totalBookings = bookings.length;
@@ -132,13 +132,22 @@ exports.getDashboardStats = async (req, res) => {
       eduLevelMap[lvl] = (eduLevelMap[lvl] || 0) + 1;
     });
 
-    // 7. Grafik: Pendapatan per Periode Terpisah (Registrasi vs Lokasi)
+    // 7. Grafik: Pendapatan & Kunjungan per Periode Terpisah (Registrasi vs Lokasi + Tren Kunjungan)
     const monthlyFinanceMap = {};
     bookings.forEach(b => {
       const ym = (b.visitDate || '').slice(0, 7) || 'Lainnya';
       if (!monthlyFinanceMap[ym]) {
-        monthlyFinanceMap[ym] = { month: ym, registrasi: 0, lokasi: 0, total: 0 };
+        monthlyFinanceMap[ym] = { month: ym, registrasi: 0, lokasi: 0, total: 0, visits: 0, participants: 0 };
       }
+      monthlyFinanceMap[ym].visits += 1;
+      const students = b.actualStudentCount !== null && b.actualStudentCount !== undefined
+        ? parseInt(b.actualStudentCount, 10)
+        : (parseInt(b.studentCount, 10) || 0);
+      const teachers = b.actualTeacherCount !== null && b.actualTeacherCount !== undefined
+        ? parseInt(b.actualTeacherCount, 10)
+        : (parseInt(b.teacherCount, 10) || 0);
+      monthlyFinanceMap[ym].participants += (students + teachers);
+
       if (b.registrationPaymentStatus === 'VERIFIED') {
         monthlyFinanceMap[ym].registrasi += 100000;
         monthlyFinanceMap[ym].total += 100000;
@@ -151,7 +160,66 @@ exports.getDashboardStats = async (req, res) => {
     });
     const revenueTrend = Object.values(monthlyFinanceMap).sort((a, b) => a.month.localeCompare(b.month));
 
-    // 8. Grafik: Status Transaksi Registrasi & Lokasi
+    // Hitung pertumbuhan kunjungan antarperiode (Tren Pimpinan)
+    const visitTrend = revenueTrend.map((item, idx) => {
+      if (idx === 0) {
+        return { ...item, growthPercent: 0, statusTrend: 'STABIL' };
+      }
+      const prev = revenueTrend[idx - 1].visits || 0;
+      const diff = item.visits - prev;
+      const growthPercent = prev > 0 ? Math.round((diff / prev) * 100) : (item.visits > 0 ? 100 : 0);
+      const statusTrend = diff > 0 ? 'NAIK' : diff < 0 ? 'TURUN' : 'STABIL';
+      return { ...item, growthPercent, statusTrend };
+    });
+
+    // 8. Grafik: Perbandingan Paket Edukasi (Analitik Pimpinan)
+    const packageMap = {};
+    allPackages.forEach(pkg => {
+      packageMap[pkg.name] = { name: pkg.name, count: 0, participants: 0, revenue: 0 };
+    });
+    bookings.forEach(b => {
+      const pName = b.packageName || 'Paket Lainnya';
+      if (!packageMap[pName]) {
+        packageMap[pName] = { name: pName, count: 0, participants: 0, revenue: 0 };
+      }
+      packageMap[pName].count += 1;
+      const sCount = b.actualStudentCount !== null && b.actualStudentCount !== undefined
+        ? parseInt(b.actualStudentCount, 10)
+        : (parseInt(b.studentCount, 10) || 0);
+      packageMap[pName].participants += sCount;
+      if (b.locationPaymentStatus === 'PAID') {
+        packageMap[pName].revenue += parseFloat(b.locationPaymentTotal) || 0;
+      }
+    });
+    const packageStats = Object.values(packageMap).sort((a, b) => b.count - a.count);
+
+    // 9. Grafik: Distribusi Status Pemesanan (Analitik Pimpinan)
+    const bookingStatusLabels = {
+      PENDING_REVIEW: 'Menunggu Review',
+      APPROVED: 'Disetujui (Belum Bayar)',
+      PAYMENT_SUBMITTED: 'Menunggu Verifikasi',
+      CONFIRMED: 'Terkonfirmasi',
+      COMPLETED: 'Selesai / Lunas',
+      REJECTED: 'Ditolak / Batal',
+      CANCELLED: 'Dibatalkan'
+    };
+    const bookingStatusMap = {};
+    bookings.forEach(b => {
+      const label = bookingStatusLabels[b.status] || b.status || 'Lainnya';
+      bookingStatusMap[label] = (bookingStatusMap[label] || 0) + 1;
+    });
+    const bookingStatusStats = Object.entries(bookingStatusMap).map(([status, count]) => ({ status, count }));
+
+    // 10. Estimasi vs Kas Riil (Transparansi Akuntansi BLU Polinela)
+    const estimatedLocationRevenue = bookings.reduce((sum, b) => {
+      if (['REJECTED', 'CANCELLED'].includes(b.status)) return sum;
+      return sum + (parseFloat(b.totalEstimatedCost) || 0);
+    }, 0);
+    const activeVisitsCount = bookings.filter(b =>
+      ['APPROVED', 'PAYMENT_SUBMITTED', 'CONFIRMED', 'COMPLETED'].includes(b.status)
+    ).length;
+
+    // 11. Grafik: Status Transaksi Registrasi & Lokasi
     const registrationStatusDistribution = [
       { status: 'Terverifikasi', count: regVerifiedCount },
       { status: 'Menunggu Verifikasi', count: regSubmittedCount },
@@ -164,8 +232,46 @@ exports.getDashboardStats = async (req, res) => {
       { status: 'Belum Lunas / Belum Dicatat', count: locUnpaidCount }
     ];
 
+    const distribusiJenjang = Object.entries(eduLevelMap)
+      .filter(([, count]) => count > 0)
+      .map(([educationLevel, count]) => ({ educationLevel, count }))
+      .sort((a, b) => b.count - a.count);
+
+    const topActivities = activityPopularity.filter(a => a.count > 0).slice(0, 5);
+    const leastActivities = [...activityPopularity].sort((a, b) => a.count - b.count).slice(0, 5);
+
     res.json({
       success: true,
+      // Field langsung untuk kompatibilitas UI Dashboard Keuangan
+      registrasi: {
+        totalBooking: totalBookings,
+        terverifikasi: regVerifiedCount,
+        menungguVerifikasi: regSubmittedCount,
+        belumBayar: regUnpaidCount,
+        ditolak: regRejectedCount,
+        totalPendapatan: regTotalRevenue
+      },
+      lokasi: {
+        lunas: locPaidCount,
+        belumLunas: locUnpaidCount,
+        totalKunjungan: activeVisitsCount,
+        totalPendapatan: locTotalRevenue
+      },
+      grandTotalPendapatan: overallRevenue.total,
+      distribusiJenjang,
+      topActivities,
+      pimpinan: {
+        totalBookings,
+        activeVisitsCount,
+        totalParticipants,
+        estimatedLocationRevenue,
+        realTotalRevenue: overallRevenue.total,
+        realizationRate: estimatedLocationRevenue > 0
+          ? Math.min(100, Math.round((locTotalRevenue / estimatedLocationRevenue) * 100))
+          : 0,
+        mostPopularActivity: activityPopularity[0] || null,
+        leastPopularActivity: leastActivities[0] || null
+      },
       summary: {
         totalBookings,
         totalParticipants,
@@ -186,8 +292,13 @@ exports.getDashboardStats = async (req, res) => {
       },
       charts: {
         activityPopularity,
+        leastActivities,
         educationLevels: eduLevelMap,
+        distribusiJenjang,
         revenueTrend,
+        visitTrend,
+        packageStats,
+        bookingStatusStats,
         registrationStatusDistribution,
         locationStatusDistribution
       }
@@ -204,10 +315,10 @@ exports.getDashboardStats = async (req, res) => {
  */
 exports.getRegistrasiList = async (req, res) => {
   try {
-    const { status, search, page = 1, limit = 10 } = req.query;
-    const where = {};
+    const { status, search, period = 'all', startDate, endDate, page = 1, limit = 100 } = req.query;
+    const where = { ...buildDateWhere(period, startDate, endDate) };
 
-    if (status && status !== 'all') {
+    if (status && String(status).toLowerCase() !== 'all') {
       where.registrationPaymentStatus = status;
     }
 
@@ -255,20 +366,24 @@ exports.verifyRegistrasi = async (req, res) => {
     const booking = await Booking.findByPk(bookingId);
     if (!booking) return res.status(404).json({ success: false, message: 'Booking tidak ditemukan.' });
 
+    const payment = await Payment.findOne({ where: { bookingId: booking.id } });
+    if (!booking.registrationProofUrl && !payment) {
+      return res.status(400).json({ success: false, message: 'Bukti transfer registrasi awal belum diunggah oleh pemesan.' });
+    }
+
     const nowStr = new Date().toISOString();
     booking.registrationPaymentStatus = 'VERIFIED';
     booking.paymentStatus = 'VERIFIED';
     booking.registrationVerifiedById = req.user.id;
     booking.registrationVerifiedByName = req.user.name;
     booking.registrationVerifiedAt = nowStr;
-    booking.registrationNotes = 'Pembayaran registrasi awal Rp100.000 telah diverifikasi oleh Keuangan Polinela.';
+    booking.registrationNotes = 'Pembayaran registrasi awal Rp100.000 telah diverifikasi oleh Admin Polinela.';
 
     const oldStatus = booking.status;
     booking.status = 'CONFIRMED';
     await booking.save();
 
     // Update Payment record
-    const payment = await Payment.findOne({ where: { bookingId: booking.id } });
     if (payment) {
       payment.status = 'VERIFIED';
       payment.verifiedById = req.user.id;
@@ -282,14 +397,14 @@ exports.verifyRegistrasi = async (req, res) => {
       newStatus: 'CONFIRMED',
       changedById: req.user.id,
       changedByName: req.user.name,
-      notes: 'Pembayaran registrasi awal (Rp 100.000) diverifikasi sah oleh Keuangan Polinela.'
+      notes: 'Pembayaran registrasi awal (Rp 100.000) diverifikasi sah oleh Admin Polinela.'
     });
 
     // Notifikasi ke user
     await Notification.create({
       userId: booking.userId,
       title: 'Registrasi Terverifikasi! 🎉',
-      message: `Pembayaran registrasi awal untuk booking #${booking.bookingCode} telah diverifikasi oleh Keuangan Polinela. Kunjungan resmi dikonfirmasi.`,
+      message: `Pembayaran registrasi awal untuk booking #${booking.bookingCode} telah diverifikasi oleh Admin Polinela. Kunjungan resmi dikonfirmasi.`,
       type: 'PAYMENT_VERIFIED',
       link: `/dashboard`
     });
@@ -317,6 +432,11 @@ exports.rejectRegistrasi = async (req, res) => {
     const booking = await Booking.findByPk(bookingId);
     if (!booking) return res.status(404).json({ success: false, message: 'Booking tidak ditemukan.' });
 
+    const payment = await Payment.findOne({ where: { bookingId: booking.id } });
+    if (!booking.registrationProofUrl && !payment) {
+      return res.status(400).json({ success: false, message: 'Bukti transfer registrasi awal belum diunggah oleh pemesan.' });
+    }
+
     booking.registrationPaymentStatus = 'REJECTED';
     booking.registrationNotes = rejectionReason;
     booking.paymentStatus = 'UNPAID';
@@ -324,7 +444,6 @@ exports.rejectRegistrasi = async (req, res) => {
     booking.status = 'APPROVED'; // Kembali ke status approved agar user bisa re-upload
     await booking.save();
 
-    const payment = await Payment.findOne({ where: { bookingId: booking.id } });
     if (payment) {
       payment.status = 'REJECTED';
       payment.rejectionReason = rejectionReason;
@@ -337,7 +456,7 @@ exports.rejectRegistrasi = async (req, res) => {
       newStatus: 'APPROVED',
       changedById: req.user.id,
       changedByName: req.user.name,
-      notes: `Bukti transfer registrasi ditolak oleh Keuangan: ${rejectionReason}. Pengunjung diminta mengunggah ulang.`
+      notes: `Bukti transfer registrasi ditolak oleh Admin Polinela: ${rejectionReason}. Pengunjung diminta mengunggah ulang.`
     });
 
     await Notification.create({
@@ -361,8 +480,8 @@ exports.rejectRegistrasi = async (req, res) => {
  */
 exports.getLokasiList = async (req, res) => {
   try {
-    const { status, search, page = 1, limit = 10 } = req.query;
-    const where = {};
+    const { status, search, period = 'all', startDate, endDate, page = 1, limit = 100 } = req.query;
+    const where = { ...buildDateWhere(period, startDate, endDate) };
 
     if (status === 'PAID') {
       where.locationPaymentStatus = 'PAID';
@@ -411,19 +530,31 @@ exports.getLokasiList = async (req, res) => {
 exports.recordLokasiPayment = async (req, res) => {
   try {
     const { bookingId } = req.params;
-    const { actualStudentCount, paymentMethod = 'TUNAI', notes = '' } = req.body;
+    const { actualStudentCount, actualTeacherCount, paymentMethod = 'TUNAI', notes = '' } = req.body;
 
     const studentNum = parseInt(actualStudentCount, 10);
-    if (isNaN(studentNum) || studentNum < 0) {
-      return res.status(400).json({ success: false, message: 'Jumlah peserta aktual harus berupa angka yang valid.' });
+    if (isNaN(studentNum) || studentNum < 1) {
+      return res.status(400).json({ success: false, message: 'Jumlah peserta aktual minimal 1 siswa.' });
     }
 
     const booking = await Booking.findByPk(bookingId);
     if (!booking) return res.status(404).json({ success: false, message: 'Booking tidak ditemukan.' });
 
+    if (booking.registrationPaymentStatus !== 'VERIFIED') {
+      return res.status(400).json({
+        success: false,
+        message: 'Pembayaran lokasi hanya dapat dicatat setelah pembayaran registrasi awal terverifikasi.'
+      });
+    }
+
     // Ambil tarif resmi per anak (snapshot)
     const ratePerStudent = parseFloat(booking.packagePrice) || 35000;
-    const teacherCount = parseInt(booking.teacherCount, 10) || 0;
+    const teacherCount = actualTeacherCount !== undefined && actualTeacherCount !== '' && actualTeacherCount !== null
+      ? parseInt(actualTeacherCount, 10)
+      : (parseInt(booking.teacherCount, 10) || 0);
+    if (isNaN(teacherCount) || teacherCount < 0) {
+      return res.status(400).json({ success: false, message: 'Jumlah guru/pendamping aktual tidak boleh negatif.' });
+    }
     const totalAmount = studentNum * ratePerStudent; // Guru/pendamping gratis!
 
     const todayStr = new Date().toISOString().slice(0, 10);
@@ -452,7 +583,7 @@ exports.recordLokasiPayment = async (req, res) => {
       newStatus: 'COMPLETED',
       changedById: req.user.id,
       changedByName: req.user.name,
-      notes: `Pembayaran lokasi dicatat lunas oleh Keuangan (${studentNum} anak × Rp ${ratePerStudent.toLocaleString('id-ID')} = Rp ${totalAmount.toLocaleString('id-ID')}, ${teacherCount} guru gratis, metode: ${paymentMethod}).`
+      notes: `Pembayaran lokasi dicatat lunas oleh Admin Polinela (${studentNum} anak × Rp ${ratePerStudent.toLocaleString('id-ID')} = Rp ${totalAmount.toLocaleString('id-ID')}, ${teacherCount} guru gratis, metode: ${paymentMethod}).`
     });
 
     await Notification.create({
@@ -516,6 +647,8 @@ exports.getInvoiceData = async (req, res) => {
         visitorName: booking.visitorName,
         phone: booking.phone || booking.whatsapp,
         educationLevel: booking.educationLevel,
+        city: booking.city || '',
+        province: booking.province || '',
         packageName: booking.packageName,
         selectedActivities: activities,
         amount: parseFloat(booking.registrationFee) || 100000,
@@ -534,8 +667,11 @@ exports.getInvoiceData = async (req, res) => {
         ? booking.actualStudentCount
         : booking.studentCount;
       const rate = parseFloat(booking.actualPricePerStudent || booking.packagePrice || 35000);
-      const teacherCount = parseInt(booking.actualTeacherCount || booking.teacherCount || 0, 10);
+      const teacherCount = parseInt(booking.actualTeacherCount !== null && booking.actualTeacherCount !== undefined ? booking.actualTeacherCount : (booking.teacherCount || 0), 10);
       const totalCost = actualCount * rate;
+      const activities = typeof booking.selectedActivities === 'string'
+        ? JSON.parse(booking.selectedActivities || '[]')
+        : (booking.selectedActivities || []);
 
       return res.json({
         success: true,
@@ -543,10 +679,17 @@ exports.getInvoiceData = async (req, res) => {
         invoiceTitle: 'INVOICE PEMBAYARAN PESERTA DI LOKASI',
         invoiceNumber: booking.locationInvoiceNo || `INV-LOK-${(booking.bookingCode || '').replace('POL-', '')}`,
         bookingCode: booking.bookingCode,
+        createdAt: booking.locationRecordedAt || booking.createdAt,
         visitDate: booking.visitDate,
+        visitTimeSlot: booking.visitTimeSlot,
         institutionName: booking.schoolName,
         visitorName: booking.visitorName,
+        phone: booking.phone || booking.whatsapp,
+        educationLevel: booking.educationLevel,
+        city: booking.city || '',
+        province: booking.province || '',
         packageName: booking.packageName,
+        selectedActivities: activities,
         actualStudentCount: actualCount,
         ratePerStudent: rate,
         actualTeacherCount: teacherCount,
@@ -575,7 +718,7 @@ exports.getInvoiceData = async (req, res) => {
  */
 exports.getExportData = async (req, res) => {
   try {
-    const { period = 'all', startDate, endDate } = req.query;
+    const { period = 'all', startDate, endDate, format } = req.query;
     const dateWhere = buildDateWhere(period, startDate, endDate);
 
     const bookings = await Booking.findAll({
@@ -608,6 +751,31 @@ exports.getExportData = async (req, res) => {
         bookingStatus: b.status
       };
     });
+
+    if (format === 'csv') {
+      const headers = [
+        'No', 'Kode Booking', 'Tanggal Kunjungan', 'Nama Sekolah', 'Jenjang',
+        'Paket', 'No Invoice Registrasi', 'Biaya Registrasi', 'Status Registrasi',
+        'No Invoice Lokasi', 'Siswa Aktual', 'Guru', 'Total Lokasi',
+        'Status Lokasi', 'Metode Lokasi', 'Status Booking'
+      ];
+      const escapeCsv = (val) => {
+        const str = val === null || val === undefined ? '' : String(val);
+        return /[",\n\r]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+      };
+      const csvLines = [
+        headers.join(','),
+        ...rows.map((r) => [
+          r.no, r.bookingCode, r.visitDate, r.schoolName, r.educationLevel,
+          r.packageName, r.regInvoiceNo, r.regFee, r.regStatus,
+          r.locInvoiceNo, r.actualStudentCount, r.teacherCount, r.locTotal,
+          r.locStatus, r.locMethod, r.bookingStatus
+        ].map(escapeCsv).join(','))
+      ];
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', 'attachment; filename="laporan-keuangan-polinela.csv"');
+      return res.send('\uFEFF' + csvLines.join('\r\n'));
+    }
 
     res.json({ success: true, data: rows });
   } catch (err) {

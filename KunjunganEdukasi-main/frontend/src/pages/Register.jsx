@@ -123,16 +123,16 @@ const Register = () => {
           <form onSubmit={handleSubmit} className="space-y-2.5">
             {/* Nama */}
             <div>
-              <label className="block text-[10px] font-bold text-white/70 uppercase tracking-wider mb-1">Nama Lengkap PIC</label>
+              <label className="block text-xs font-bold text-white/70 uppercase tracking-wider mb-1">Nama Lengkap PIC</label>
               <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/50" />
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/75" />
                 <input
                   type="text"
                   required
                   placeholder="Nama Lengkap Penanggung Jawab"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full bg-white/10 border border-white/25 rounded-lg py-2 pl-9 pr-3 text-xs text-white placeholder-white/40 focus:outline-none focus:border-blue-400/80 focus:bg-white/20 transition-all"
+                  className="w-full bg-white/10 border border-white/25 rounded-lg py-2 pl-9 pr-3 text-xs text-white placeholder-white/70 focus-visible:ring-2 focus-visible:ring-blue-400 focus:border-blue-400/80 focus:bg-white/20 transition-all"
                 />
               </div>
             </div>
@@ -140,30 +140,30 @@ const Register = () => {
             {/* Email & Telepon */}
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-[10px] font-bold text-white/70 uppercase tracking-wider mb-1">Email</label>
+                <label className="block text-xs font-bold text-white/70 uppercase tracking-wider mb-1">Email</label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/50" />
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/75" />
                   <input
                     type="email"
                     required
                     placeholder="nama@email.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-white/10 border border-white/25 rounded-lg py-2 pl-9 pr-3 text-xs text-white placeholder-white/40 focus:outline-none focus:border-blue-400/80 focus:bg-white/20 transition-all"
+                    className="w-full bg-white/10 border border-white/25 rounded-lg py-2 pl-9 pr-3 text-xs text-white placeholder-white/70 focus-visible:ring-2 focus-visible:ring-blue-400 focus:border-blue-400/80 focus:bg-white/20 transition-all"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-white/70 uppercase tracking-wider mb-1">No. WA / HP</label>
+                <label className="block text-xs font-bold text-white/70 uppercase tracking-wider mb-1">No. WA / HP</label>
                 <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/50" />
+                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/75" />
                   <input
                     type="tel"
                     required
                     placeholder="081234567890"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full bg-white/10 border border-white/25 rounded-lg py-2 pl-9 pr-3 text-xs text-white placeholder-white/40 focus:outline-none focus:border-blue-400/80 focus:bg-white/20 transition-all"
+                    className="w-full bg-white/10 border border-white/25 rounded-lg py-2 pl-9 pr-3 text-xs text-white placeholder-white/70 focus-visible:ring-2 focus-visible:ring-blue-400 focus:border-blue-400/80 focus:bg-white/20 transition-all"
                   />
                 </div>
               </div>
@@ -171,15 +171,15 @@ const Register = () => {
 
             {/* Instansi */}
             <div>
-              <label className="block text-[10px] font-bold text-white/70 uppercase tracking-wider mb-1">Sekolah / Instansi</label>
+              <label className="block text-xs font-bold text-white/70 uppercase tracking-wider mb-1">Sekolah / Instansi</label>
               <div className="relative">
-                <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/50" />
+                <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/75" />
                 <input
                   type="text"
                   placeholder="Contoh: SD Negeri 1 Bandar Lampung"
                   value={institutionName}
                   onChange={(e) => setInstitutionName(e.target.value)}
-                  className="w-full bg-white/10 border border-white/25 rounded-lg py-2 pl-9 pr-3 text-xs text-white placeholder-white/40 focus:outline-none focus:border-blue-400/80 focus:bg-white/20 transition-all"
+                  className="w-full bg-white/10 border border-white/25 rounded-lg py-2 pl-9 pr-3 text-xs text-white placeholder-white/70 focus-visible:ring-2 focus-visible:ring-blue-400 focus:border-blue-400/80 focus:bg-white/20 transition-all"
                 />
               </div>
             </div>
@@ -187,30 +187,30 @@ const Register = () => {
             {/* Kata Sandi & Konfirmasi */}
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-[10px] font-bold text-white/70 uppercase tracking-wider mb-1">Kata Sandi</label>
+                <label className="block text-xs font-bold text-white/70 uppercase tracking-wider mb-1">Kata Sandi</label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/50" />
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/75" />
                   <input
                     type="password"
                     required
                     placeholder="Min. 6 karakter"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-white/10 border border-white/25 rounded-lg py-2 pl-9 pr-3 text-xs text-white placeholder-white/40 focus:outline-none focus:border-blue-400/80 focus:bg-white/20 transition-all"
+                    className="w-full bg-white/10 border border-white/25 rounded-lg py-2 pl-9 pr-3 text-xs text-white placeholder-white/70 focus-visible:ring-2 focus-visible:ring-blue-400 focus:border-blue-400/80 focus:bg-white/20 transition-all"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-white/70 uppercase tracking-wider mb-1">Konfirmasi</label>
+                <label className="block text-xs font-bold text-white/70 uppercase tracking-wider mb-1">Konfirmasi</label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/50" />
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/75" />
                   <input
                     type="password"
                     required
                     placeholder="Ulangi sandi"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full bg-white/10 border border-white/25 rounded-lg py-2 pl-9 pr-3 text-xs text-white placeholder-white/40 focus:outline-none focus:border-blue-400/80 focus:bg-white/20 transition-all"
+                    className="w-full bg-white/10 border border-white/25 rounded-lg py-2 pl-9 pr-3 text-xs text-white placeholder-white/70 focus-visible:ring-2 focus-visible:ring-blue-400 focus:border-blue-400/80 focus:bg-white/20 transition-all"
                   />
                 </div>
               </div>
@@ -225,7 +225,7 @@ const Register = () => {
                 onChange={(e) => setAgreeTerms(e.target.checked)}
                 className="mt-0.5 w-3 h-3 rounded text-blue-500 bg-white/10 border-white/30 focus:ring-blue-500 cursor-pointer shrink-0"
               />
-              <label htmlFor="terms" className="text-[10px] text-white/60 cursor-pointer leading-tight">
+              <label htmlFor="terms" className="text-xs text-white/60 cursor-pointer leading-tight">
                 Saya menyetujui <span className="text-cyan-300 font-bold">Syarat &amp; Ketentuan</span> layanan Kunjungan Edukasi POLINELA.
               </label>
             </div>
@@ -247,7 +247,7 @@ const Register = () => {
             </button>
           </form>
 
-          <div className="mt-3 text-center text-[11px] text-white/50">
+          <div className="mt-3 text-center text-[11px] text-white/75">
             Sudah punya akun?{' '}
             <Link to="/login" className="font-extrabold text-cyan-300 hover:text-cyan-200 hover:underline">
               Masuk di sini

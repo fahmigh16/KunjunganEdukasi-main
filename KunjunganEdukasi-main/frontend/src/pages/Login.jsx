@@ -130,14 +130,14 @@ const Login = () => {
                 Alamat Email
               </label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50" />
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/75" />
                 <input
                   type="email"
                   required
                   placeholder="nama@email.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-white/10 border border-white/25 rounded-xl py-2.5 pl-10 pr-3.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-blue-400/80 focus:bg-white/20 focus:ring-2 focus:ring-blue-400/20 transition-all backdrop-blur-sm"
+                  className="w-full bg-white/10 border border-white/25 rounded-xl py-2.5 pl-10 pr-3.5 text-sm text-white placeholder-white/70 focus-visible:ring-2 focus-visible:ring-blue-400 focus:border-blue-400/80 focus:bg-white/20 focus:ring-2 focus:ring-blue-400/20 transition-all backdrop-blur-sm"
                 />
               </div>
             </div>
@@ -147,14 +147,14 @@ const Login = () => {
                 Kata Sandi
               </label>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/75" />
                 <input
                   type="password"
                   required
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-white/10 border border-white/25 rounded-xl py-2.5 pl-10 pr-3.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-blue-400/80 focus:bg-white/20 focus:ring-2 focus:ring-blue-400/20 transition-all backdrop-blur-sm"
+                  className="w-full bg-white/10 border border-white/25 rounded-xl py-2.5 pl-10 pr-3.5 text-sm text-white placeholder-white/70 focus-visible:ring-2 focus-visible:ring-blue-400 focus:border-blue-400/80 focus:bg-white/20 focus:ring-2 focus:ring-blue-400/20 transition-all backdrop-blur-sm"
                 />
               </div>
             </div>
@@ -184,19 +184,7 @@ const Login = () => {
             </Link>
           </div>
 
-          {/* Akses Cepat Pilihan Akun Pengunjung */}
           <div className="mt-4 pt-3.5 border-t border-white/15">
-            <p className="text-[10px] font-bold text-center text-white/40 uppercase tracking-wider mb-2">
-              Akun Uji Coba Pengunjung:
-            </p>
-            <button
-              type="button"
-              onClick={() => performLogin('user@gmail.com', 'user123')}
-              className="w-full py-2 bg-white/10 hover:bg-white/20 text-white/80 hover:text-white rounded-lg text-xs font-bold border border-white/20 transition text-center cursor-pointer mb-2.5"
-            >
-              Gunakan Akun Pengunjung Demo
-            </button>
-
             <div className="text-center">
               <Link 
                 to="/staff/login"

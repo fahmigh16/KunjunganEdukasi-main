@@ -4,8 +4,8 @@ const pimpinanController = require('../controllers/pimpinanController');
 const verifyToken = require('../middlewares/verifyToken');
 const requireRole = require('../middlewares/requireRole');
 
-// Seluruh endpoint pimpinan wajib terautentikasi dan memiliki hak akses role 'pimpinan'
-router.use(verifyToken, requireRole('pimpinan'));
+// Seluruh endpoint analitik pimpinan dapat diakses oleh role pimpinan, keuangan, dan admin
+router.use(verifyToken, requireRole('pimpinan', 'keuangan', 'admin'));
 
 // 1. Dashboard summary & 8 grafik analitik dari database aktual
 router.get('/dashboard', pimpinanController.getDashboardStats);

@@ -16,7 +16,11 @@ exports.getAvailability = async (req, res) => {
 exports.setSlot = async (req, res) => {
   try {
     const { date, timeSlot, capacity, status, notes } = req.body;
-    let slot = await AvailabilitySlot.findOne({ where: { date, timeSlot } });
+    if (!date) {
+      return res.status(400).json({ message: 'Tanggal jadwal wajib diisi.' });
+    }
+    const normalizedTimeSlot = timeSlot || 'Pagi (08:30 - 11:30 WIB)';
+    let slot = await AvailabilitySlot.findOne({ where: { date, timeSlot: normalizedTimeSlot } });
 
     if (slot) {
       if (capacity) slot.capacity = capacity;
@@ -26,7 +30,7 @@ exports.setSlot = async (req, res) => {
     } else {
       slot = await AvailabilitySlot.create({
         date,
-        timeSlot: timeSlot || 'Pagi (08:30 - 11:30 WIB)',
+        timeSlot: normalizedTimeSlot,
         capacity: capacity || 100,
         status: status || 'AVAILABLE',
         notes

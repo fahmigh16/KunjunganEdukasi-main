@@ -48,6 +48,8 @@ exports.create = async (req, res) => {
       packageId,
       alternativePackage1Id,
       alternativePackage2Id,
+      alternativePackage1Name,
+      alternativePackage2Name,
       selectedActivities,
       notes
     } = req.body;
@@ -61,13 +63,27 @@ exports.create = async (req, res) => {
     if (!pkg) {
       return res.status(404).json({ message: 'Paket edukasi tidak ditemukan.' });
     }
+    if (pkg.isActive === false) {
+      return res.status(400).json({ message: 'Paket edukasi yang dipilih sedang tidak aktif.' });
+    }
+
+    // Validate visitDate is not in the past
+    const todayStr = new Date().toISOString().slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(visitDate)) || String(visitDate) < todayStr) {
+      return res.status(400).json({ message: 'Tanggal kunjungan tidak valid atau sudah lewat.' });
+    }
     
-    // Alternative Activities are directly the names from the dropdowns
-    const altPkg1Name = alternativePackage1Id || null;
-    const altPkg2Name = alternativePackage2Id || null;
+    // Alternative Activities: store names in *Name columns and numeric IDs only in *Id columns
+    const altPkg1Name = alternativePackage1Name || (typeof alternativePackage1Id === 'string' && isNaN(Number(alternativePackage1Id)) ? alternativePackage1Id : null) || null;
+    const altPkg2Name = alternativePackage2Name || (typeof alternativePackage2Id === 'string' && isNaN(Number(alternativePackage2Id)) ? alternativePackage2Id : null) || null;
+    const altPkg1NumericId = alternativePackage1Id && !isNaN(Number(alternativePackage1Id)) ? parseInt(alternativePackage1Id, 10) : null;
+    const altPkg2NumericId = alternativePackage2Id && !isNaN(Number(alternativePackage2Id)) ? parseInt(alternativePackage2Id, 10) : null;
 
     const sCount = parseInt(studentCount, 10) || 0;
-    const tCount = parseInt(teacherCount, 10) || 0;
+    const tCount = teacherCount !== undefined && teacherCount !== '' && teacherCount !== null ? parseInt(teacherCount, 10) : 0;
+    if (isNaN(tCount) || tCount < 0) {
+      return res.status(400).json({ message: 'Jumlah guru/pendamping tidak boleh bernilai negatif.' });
+    }
     const totalVisitors = sCount + tCount;
 
     // Validate min 20 participants
@@ -77,14 +93,20 @@ exports.create = async (req, res) => {
       });
     }
 
-    // Validate selected activities (MUST BE EXACTLY 2 ACTIVITIES)
-    const activitiesArr = Array.isArray(selectedActivities)
-      ? selectedActivities
-      : (typeof selectedActivities === 'string' ? JSON.parse(selectedActivities || '[]') : []);
+    // Validate selected activities (MUST BE EXACTLY 2 DISTINCT ACTIVITIES)
+    let activitiesArr = [];
+    try {
+      activitiesArr = Array.isArray(selectedActivities)
+        ? selectedActivities
+        : (typeof selectedActivities === 'string' ? JSON.parse(selectedActivities || '[]') : []);
+    } catch {
+      return res.status(400).json({ message: 'Format pilihan kegiatan tidak valid.' });
+    }
 
-    if (activitiesArr.length !== 2) {
+    const uniqueActivities = [...new Set(activitiesArr.map((a) => String(a || '').trim()).filter(Boolean))];
+    if (activitiesArr.length !== 2 || uniqueActivities.length !== 2) {
       return res.status(400).json({
-        message: 'Setiap paket wajib memilih tepat 2 kegiatan kunjungan. Tidak boleh kurang atau lebih dari 2 kegiatan.'
+        message: 'Setiap paket wajib memilih tepat 2 kegiatan kunjungan yang berbeda.'
       });
     }
 
@@ -128,9 +150,9 @@ exports.create = async (req, res) => {
       totalVisitors,
       packageId: pkg.id,
       packageName: pkg.name,
-      alternativePackage1Id: alternativePackage1Id || null,
+      alternativePackage1Id: altPkg1NumericId,
       alternativePackage1Name: altPkg1Name,
-      alternativePackage2Id: alternativePackage2Id || null,
+      alternativePackage2Id: altPkg2NumericId,
       alternativePackage2Name: altPkg2Name,
       packagePrice,
       totalEstimatedCost,
@@ -159,7 +181,7 @@ exports.create = async (req, res) => {
       title: 'Booking Dikirim',
       message: `Permintaan booking #${booking.bookingCode} berhasil dikirim dan sedang dalam peninjauan admin.`,
       type: 'BOOKING',
-      link: `/booking/${booking.id}`
+      link: `/dashboard`
     });
 
     res.status(201).json({
@@ -326,7 +348,7 @@ exports.updateStatus = async (req, res) => {
       title: notifTitle,
       message: notifMsg,
       type: 'BOOKING_STATUS',
-      link: `/booking/${booking.id}`
+      link: booking.status === 'APPROVED' ? `/booking/${booking.id}/payment` : `/dashboard`
     });
 
     res.json({
@@ -369,22 +391,50 @@ exports.userUpdateBooking = async (req, res) => {
     if (schoolName) booking.schoolName = schoolName;
     if (visitDate) booking.visitDate = visitDate;
     if (visitTimeSlot) booking.visitTimeSlot = visitTimeSlot;
-    if (studentCount) {
-      booking.studentCount = parseInt(studentCount, 10);
+    if (studentCount !== undefined) {
+      const sCount = parseInt(studentCount, 10);
+      if (isNaN(sCount) || sCount < 20) {
+        return res.status(400).json({ message: 'Minimal kunjungan adalah 20 anak.' });
+      }
+      booking.studentCount = sCount;
       booking.totalVisitors = booking.studentCount + (booking.teacherCount || 0);
       booking.totalEstimatedCost = booking.studentCount * parseFloat(booking.packagePrice);
     }
     if (teacherCount !== undefined) {
-      booking.teacherCount = parseInt(teacherCount, 10);
+      const tCount = parseInt(teacherCount, 10);
+      if (isNaN(tCount) || tCount < 0) {
+        return res.status(400).json({ message: 'Jumlah guru/pendamping tidak valid.' });
+      }
+      booking.teacherCount = tCount;
       booking.totalVisitors = (booking.studentCount || 0) + booking.teacherCount;
     }
-    if (selectedActivities) {
-      booking.selectedActivities = Array.isArray(selectedActivities) ? JSON.stringify(selectedActivities) : selectedActivities;
+    if (selectedActivities !== undefined) {
+      const activitiesArr = Array.isArray(selectedActivities)
+        ? selectedActivities
+        : (typeof selectedActivities === 'string' ? JSON.parse(selectedActivities || '[]') : []);
+
+      if (activitiesArr.length !== 2) {
+        return res.status(400).json({
+          message: 'Setiap paket wajib memilih tepat 2 kegiatan kunjungan.'
+        });
+      }
+
+      for (const actName of activitiesArr) {
+        const act = await Activity.findOne({ where: { name: actName } });
+        if (!act || act.isAvailable === false || act.isActive === false) {
+          return res.status(400).json({
+            message: `Maaf, kegiatan ${actName} sedang tidak tersedia. Silakan pilih kegiatan lain yang aktif.`
+          });
+        }
+      }
+
+      booking.selectedActivities = JSON.stringify(activitiesArr);
     }
     if (notes !== undefined) booking.notes = notes;
 
     const oldStatus = booking.status;
     booking.status = 'PENDING_REVIEW'; // Resubmit back to review
+    booking.revisionNote = null;
     await booking.save();
 
     await BookingStatusHistory.create({

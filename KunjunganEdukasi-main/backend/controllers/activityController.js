@@ -12,12 +12,17 @@ exports.getAll = async (req, res) => {
 exports.create = async (req, res) => {
   try {
     const { name, category, description, iconName } = req.body;
+    const trimmedName = String(name || '').trim();
+    if (!trimmedName) {
+      return res.status(400).json({ message: 'Nama aktivitas wajib diisi.' });
+    }
     const activity = await Activity.create({
-      name,
+      name: trimmedName,
       category: category || 'Pertanian',
-      description,
+      description: description || '',
       iconName: iconName || 'Sprout',
-      isActive: true
+      isActive: true,
+      isAvailable: true
     });
     res.status(201).json({ message: 'Aktivitas berhasil ditambahkan.', activity });
   } catch (err) {

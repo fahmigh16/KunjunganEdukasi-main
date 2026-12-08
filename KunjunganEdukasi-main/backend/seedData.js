@@ -18,10 +18,13 @@ const seedData = async () => {
     const adminRawPass = process.env.ADMIN_PASSWORD || 'admin123';
     const keuanganEmail = process.env.KEUANGAN_EMAIL || 'keuangan@polinela.ac.id';
     const keuanganRawPass = process.env.KEUANGAN_PASSWORD || 'keuangan123';
+    const pimpinanEmail = process.env.PIMPINAN_EMAIL || 'pimpinan@polinela.ac.id';
+    const pimpinanRawPass = process.env.PIMPINAN_PASSWORD || 'pimpinan123';
     const userRawPass = process.env.USER_PASSWORD || 'user123';
 
     const adminPassword = await bcrypt.hash(adminRawPass, 10);
     const keuanganPassword = await bcrypt.hash(keuanganRawPass, 10);
+    const pimpinanPassword = await bcrypt.hash(pimpinanRawPass, 10);
     const userPassword = await bcrypt.hash(userRawPass, 10);
 
     // Seed or update Admin
@@ -38,35 +41,38 @@ const seedData = async () => {
       });
     }
 
-    // Migrate old pimpinan to keuangan if exists, or seed Keuangan Polinela
+    // Seed or ensure Keuangan Polinela
     let keuanganUser = await User.findOne({ where: { email: keuanganEmail } });
     if (!keuanganUser) {
-      // Check if old pimpinan account exists
-      const oldPimpinan = await User.findOne({ where: { email: 'pimpinan@polinela.ac.id' } });
-      if (oldPimpinan) {
-        oldPimpinan.name = 'Keuangan UPB Polinela';
-        oldPimpinan.email = keuanganEmail;
-        oldPimpinan.password = keuanganPassword;
-        oldPimpinan.role = 'keuangan';
-        await oldPimpinan.save();
-        keuanganUser = oldPimpinan;
-      } else {
-        keuanganUser = await User.create({
-          name: 'Keuangan UPB Polinela',
-          email: keuanganEmail,
-          password: keuanganPassword,
-          phone: '0812-9876-5432',
-          institutionName: 'Unit Pengelola Bisnis Polinela',
-          role: 'keuangan',
-          isActive: true
-        });
-      }
-    } else {
-      // Ensure role is 'keuangan'
-      if (keuanganUser.role !== 'keuangan') {
-        keuanganUser.role = 'keuangan';
-        await keuanganUser.save();
-      }
+      keuanganUser = await User.create({
+        name: 'Keuangan UPB Polinela',
+        email: keuanganEmail,
+        password: keuanganPassword,
+        phone: '0812-9876-5432',
+        institutionName: 'Unit Pengelola Bisnis Polinela',
+        role: 'keuangan',
+        isActive: true
+      });
+    } else if (keuanganUser.role !== 'keuangan') {
+      keuanganUser.role = 'keuangan';
+      await keuanganUser.save();
+    }
+
+    // Seed or ensure Pimpinan UPB Polinela
+    let pimpinanUser = await User.findOne({ where: { email: pimpinanEmail } });
+    if (!pimpinanUser) {
+      pimpinanUser = await User.create({
+        name: 'Pimpinan UPB Polinela',
+        email: pimpinanEmail,
+        password: pimpinanPassword,
+        phone: '0812-7788-9900',
+        institutionName: 'Unit Pengelola Bisnis Polinela',
+        role: 'pimpinan',
+        isActive: true
+      });
+    } else if (pimpinanUser.role !== 'pimpinan') {
+      pimpinanUser.role = 'pimpinan';
+      await pimpinanUser.save();
     }
 
     const [demoUser] = await User.findOrCreate({
@@ -86,7 +92,7 @@ const seedData = async () => {
     const [pkg1] = await EducationalPackage.findOrCreate({
       where: { slug: 'paket-edukasi-1' },
       defaults: {
-        name: 'PAKET EDUKASI 1',
+        name: 'PAKET EDUKASI',
         slug: 'paket-edukasi-1',
         category: 'Paket Edukasi Polinela',
         shortDescription: 'Paket kunjungan edukasi interaktif untuk tepat 2 pilihan kegiatan di Politeknik Negeri Lampung.',
@@ -115,7 +121,7 @@ const seedData = async () => {
         maxParticipants: 200,
         visitCount: 2,
         facilities: 'Pembimbing Polinela, Bahan Praktek Premium, Sertifikat Peserta, Area Edukasi',
-        isActive: true
+        isActive: false
       }
     });
 
@@ -171,40 +177,7 @@ const seedData = async () => {
       { where: { bankName: { [require('sequelize').Op.ne]: 'BNI' } } }
     );
 
-    // 5. Seed Sample Booking for demo user
-    const sampleCode = 'POL-20261010-0001';
-    const [sampleBooking] = await Booking.findOrCreate({
-      where: { bookingCode: sampleCode },
-      defaults: {
-        bookingCode: sampleCode,
-        userId: demoUser.id,
-        visitorName: 'Budi Santoso',
-        email: 'user@gmail.com',
-        phone: '0812-3456-7890',
-        whatsapp: '0812-3456-7890',
-        picPosition: 'Guru',
-        schoolName: 'SD Negeri 1 Bandar Lampung',
-        schoolOrigin: 'Bandar Lampung',
-        educationLevel: 'SD',
-        schoolAddress: 'Jl. Pemuda No. 12, Bandar Lampung',
-        city: 'Bandar Lampung',
-        province: 'Lampung',
-        teacherName: 'Budi Santoso',
-        teacherPhone: '0812-3456-7890',
-        visitDate: '2026-10-10',
-        visitTimeSlot: 'Pagi (08:30 - 11:30 WIB)',
-        studentCount: 25,
-        teacherCount: 2,
-        totalVisitors: 27,
-        packageId: pkg1.id,
-        packageName: 'PAKET EDUKASI 1',
-        packagePrice: 35000,
-        totalEstimatedCost: 875000, // 25 students * 35.000 = 875.000
-        selectedActivities: JSON.stringify(['Menanam Sayur', 'Membuat Roti']),
-        notes: 'Mohon disediakan area parkir bus sekolah.',
-        status: 'PENDING_REVIEW'
-      }
-    });
+    // Sample booking seeding dinonaktifkan agar data transaksi tetap bersih saat restart server
 
     console.log('Seeding completed successfully!');
   } catch (err) {

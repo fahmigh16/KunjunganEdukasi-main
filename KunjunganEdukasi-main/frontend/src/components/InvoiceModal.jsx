@@ -1,7 +1,17 @@
-import React from 'react';
-import { X, Printer, Download, CheckCircle2, AlertCircle, Building2, Calendar, MapPin, Phone, Mail, User } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { X, Printer } from 'lucide-react';
 
 const InvoiceModal = ({ isOpen, onClose, invoiceData, type = 'registrasi' }) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen || !invoiceData) return null;
 
   const isRegistrasi = type === 'registrasi';
@@ -31,60 +41,87 @@ const InvoiceModal = ({ isOpen, onClose, invoiceData, type = 'registrasi' }) => 
   const locationRecordedByName = invoiceData.recordedByName || invoiceData.locationRecordedByName || 'Keuangan UPB Polinela';
 
   const handlePrint = () => {
+    const prevTitle = document.title;
+    const safeNo = String(invoiceNo || bookingCode || 'Polinela').replace(/[^a-zA-Z0-9-_]/g, '-');
+    document.title = `Invoice-${safeNo}`;
+
+    const restoreTitle = () => {
+      document.title = prevTitle;
+      window.removeEventListener('afterprint', restoreTitle);
+    };
+    window.addEventListener('afterprint', restoreTitle);
+
     window.print();
+    setTimeout(restoreTitle, 1500);
   };
 
-  return (
-    <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto print:p-0 print:bg-white print:static">
-      <div className="bg-white rounded-3xl max-w-3xl w-full border border-slate-200 shadow-2xl relative max-h-[95vh] overflow-y-auto print:max-h-none print:overflow-visible print:border-none print:shadow-none print:w-full print:max-w-none">
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+      className="print-modal-root fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-2 sm:p-4 overflow-hidden"
+    >
+      <div
+        data-lenis-prevent
+        onClick={(e) => e.stopPropagation()}
+        className="print-modal-card bg-white rounded-2xl max-w-3xl w-full border border-slate-200 shadow-xl relative max-h-[92vh] overflow-y-auto overscroll-contain"
+      >
         
         {/* Top Control Bar (Hidden on Print) */}
-        <div className="sticky top-0 bg-white/95 backdrop-blur-md px-6 py-4 border-b border-slate-200 flex items-center justify-between z-10 print:hidden">
-          <div className="flex items-center gap-2">
-            <span className={`px-3 py-1 rounded-full text-xs font-black tracking-wider uppercase ${
+        <div className="sticky top-0 bg-white px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 z-10 print:hidden">
+          <div className="flex items-center gap-2.5">
+            <span className={`px-3 py-1 rounded-full text-xs font-bold ${
               isRegistrasi 
-                ? 'bg-blue-100 text-blue-800 border border-blue-200' 
-                : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                ? 'bg-blue-50 text-blue-800 border border-blue-200' 
+                : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
             }`}>
               {isRegistrasi ? 'Invoice 1: Registrasi Awal' : 'Invoice 2: Pembayaran Peserta (Lokasi)'}
             </span>
-            <span className="text-xs font-mono font-bold text-slate-500">
+            <span className="text-xs font-mono font-bold text-slate-600">
               #{invoiceNo}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={handlePrint}
-              className="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-md hover:scale-105 transition-all cursor-pointer"
+              className="min-h-[44px] px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Printer className="w-4 h-4" />
+              <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Cetak / Simpan PDF</span>
             </button>
             <button
+              type="button"
+              aria-label="Tutup invoice"
               onClick={onClose}
-              className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
         </div>
 
         {/* Printable Invoice Sheet */}
-        <div className="p-6 sm:p-10 font-sans text-slate-900 print:p-8">
+        <div className="p-6 sm:p-10 font-sans text-slate-900 print:p-0">
           
           {/* Header Kop Resmi */}
           <div className="flex items-center justify-between pb-6 border-b-2 border-slate-800 gap-4">
             <div className="flex items-center gap-3">
               <img 
-                src="/logo-upb.png" 
+                src="/logo-upb-sm.png" 
                 alt="Logo UPB Polinela" 
-                className="h-16 w-auto object-contain"
+                width="64"
+                height="64"
+                className="h-14 sm:h-16 w-auto object-contain"
               />
               <img 
-                src="/logo-blu-speed.png" 
+                src="/logo-blu-speed-sm.png" 
                 alt="Logo BLU Speed" 
-                className="h-16 w-auto object-contain"
+                width="94"
+                height="64"
+                className="h-14 sm:h-16 w-auto object-contain"
               />
             </div>
 
@@ -103,7 +140,7 @@ const InvoiceModal = ({ isOpen, onClose, invoiceData, type = 'registrasi' }) => 
           </div>
 
           {/* Invoice Title & Meta */}
-          <div className="py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200">
+          <div className="py-5 flex flex-col sm:flex-row print:flex-row sm:items-center print:items-center justify-between gap-4 border-b border-slate-200">
             <div>
               <span className="text-[11px] uppercase tracking-widest font-black text-slate-500 block">
                 {isRegistrasi ? 'INVOICE REGISTRASI AWAL (TRANSFER)' : 'INVOICE PEMBAYARAN DI LOKASI'}
@@ -141,7 +178,7 @@ const InvoiceModal = ({ isOpen, onClose, invoiceData, type = 'registrasi' }) => 
           </div>
 
           {/* Customer & Visit Info */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 py-6 border-b border-slate-200 text-xs sm:text-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-6 py-5 border-b border-slate-200 text-xs sm:text-sm">
             <div>
               <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 mb-2">Ditagihkan Kepada:</h3>
               <p className="font-black text-base text-slate-900">{schoolName}</p>
@@ -192,8 +229,8 @@ const InvoiceModal = ({ isOpen, onClose, invoiceData, type = 'registrasi' }) => 
                       </span>
                     </td>
                     <td className="py-3 px-3 text-center font-bold">1 Booking</td>
-                    <td className="py-3 px-3 text-right font-mono">Rp 100.000</td>
-                    <td className="py-3 px-3 text-right font-mono font-bold text-slate-900">Rp 100.000</td>
+                    <td className="py-3 px-3 text-right font-mono">Rp {Number(registrationFee).toLocaleString('id-ID')}</td>
+                    <td className="py-3 px-3 text-right font-mono font-bold text-slate-900">Rp {Number(registrationFee).toLocaleString('id-ID')}</td>
                   </tr>
                 ) : (
                   <>
@@ -242,18 +279,18 @@ const InvoiceModal = ({ isOpen, onClose, invoiceData, type = 'registrasi' }) => 
           </div>
 
           {/* Payment & Bank Instruction / Location Details */}
-          <div className="py-6 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs">
+          <div className="py-5 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-6 text-xs">
             <div>
               <h4 className="font-black text-slate-900 uppercase tracking-wider text-xs mb-2">
                 {isRegistrasi ? 'Rekening Resmi Registrasi Awal:' : 'Informasi Pembayaran Lokasi:'}
               </h4>
               {isRegistrasi ? (
                 <div className="p-3.5 bg-blue-50 border border-blue-200 rounded-xl space-y-1">
-                  <p className="text-slate-600">Bank: <strong className="text-slate-900">BNI (Bank Negara Indonesia)</strong></p>
-                  <p className="text-slate-600">No. Rekening: <strong className="font-mono text-blue-800 text-sm">7102525626</strong></p>
-                  <p className="text-slate-600">Atas Nama: <strong className="text-slate-900">Rek BLU Polinela</strong></p>
+                  <p className="text-slate-600">Bank: <strong className="text-slate-900">{invoiceData.institutionIdentity?.bankInfo?.bankName || 'BNI'} (Bank Negara Indonesia)</strong></p>
+                  <p className="text-slate-600">No. Rekening: <strong className="font-mono text-blue-800 text-sm">{invoiceData.institutionIdentity?.bankInfo?.accountNumber || '7102525626'}</strong></p>
+                  <p className="text-slate-600">Atas Nama: <strong className="text-slate-900">{invoiceData.institutionIdentity?.bankInfo?.accountName || 'Rek BLU Polinela'}</strong></p>
                   <p className="text-[11px] text-blue-900 mt-2 font-medium">
-                    * Wajib transfer sesuai nominal registrasi awal Rp 100.000 dan mengunggah bukti pada website.
+                    * Wajib transfer sesuai nominal registrasi awal Rp {Number(registrationFee).toLocaleString('id-ID')} dan mengunggah bukti pada website.
                   </p>
                 </div>
               ) : (
@@ -262,7 +299,7 @@ const InvoiceModal = ({ isOpen, onClose, invoiceData, type = 'registrasi' }) => 
                   <p className="text-slate-600">Tanggal Bayar: <strong className="text-slate-900">{locationPaymentDate}</strong></p>
                   <p className="text-slate-600">Petugas Pencatat: <strong className="text-slate-900">{locationRecordedByName}</strong></p>
                   <p className="text-[11px] text-slate-500 mt-2">
-                    * Pembayaran telah diterima dan dicatat langsung oleh Keuangan Polinela pada saat kunjungan.
+                    * Pembayaran telah diterima dan dicatat langsung oleh petugas UPB Polinela pada saat kunjungan.
                   </p>
                 </div>
               )}
@@ -293,7 +330,8 @@ const InvoiceModal = ({ isOpen, onClose, invoiceData, type = 'registrasi' }) => 
         </div>
 
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

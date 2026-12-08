@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
 import { 
@@ -181,7 +181,7 @@ const PimpinanDashboard = () => {
         if (appliedFilter.startDate) params.startDate = appliedFilter.startDate;
         if (appliedFilter.endDate) params.endDate = appliedFilter.endDate;
       }
-      const res = await axios.get('http://localhost:5000/api/pimpinan/dashboard', { params });
+      const res = await api.get('/api/pimpinan/dashboard', { params });
       if (res.data.success) {
         setStatsData(res.data);
       }
@@ -207,7 +207,7 @@ const PimpinanDashboard = () => {
         if (appliedFilter.startDate) params.startDate = appliedFilter.startDate;
         if (appliedFilter.endDate) params.endDate = appliedFilter.endDate;
       }
-      const res = await axios.get('http://localhost:5000/api/pimpinan/rekapitulasi', { params });
+      const res = await api.get('/api/pimpinan/rekapitulasi', { params });
       if (res.data.success) {
         setRekapData(res.data.data);
         setPagination(res.data.pagination);
@@ -261,7 +261,7 @@ const PimpinanDashboard = () => {
         if (appliedFilter.startDate) params.startDate = appliedFilter.startDate;
         if (appliedFilter.endDate) params.endDate = appliedFilter.endDate;
       }
-      const res = await axios.get('http://localhost:5000/api/pimpinan/export', { params });
+      const res = await api.get('/api/pimpinan/export', { params });
       if (!res.data.success || !res.data.data) {
         alert('Data tidak tersedia untuk diekspor.');
         return;

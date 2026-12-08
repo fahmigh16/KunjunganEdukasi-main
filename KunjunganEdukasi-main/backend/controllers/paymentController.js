@@ -7,19 +7,12 @@ exports.getSettings = async (req, res) => {
     if (!settings || settings.length === 0) {
       const s1 = await PaymentSetting.create({
         bankName: 'Bank BNI',
-        accountName: 'Unit Pengelola Bisnis Polinela',
-        accountNumber: '0123-4567-8901',
-        instructions: 'Transfer ke rekening Bank BNI atas nama Unit Pengelola Bisnis Polinela. Simpan & unggah bukti transfer di halaman pembayaran.',
+        accountName: 'Rek BLU Polinela',
+        accountNumber: '7102525626',
+        instructions: 'Transfer biaya registrasi awal Rp 100.000 ke rekening Bank BNI a.n. Rek BLU Polinela. Simpan & unggah bukti transfer di halaman pembayaran.',
         isActive: true
       });
-      const s2 = await PaymentSetting.create({
-        bankName: 'BMT Muamalah',
-        accountName: 'Unit Pengelola Bisnis Polinela',
-        accountNumber: '9876-5432-1098',
-        instructions: 'Transfer ke rekening BMT Muamalah atas nama Unit Pengelola Bisnis Polinela. Simpan & unggah bukti transfer di halaman pembayaran.',
-        isActive: true
-      });
-      settings = [s1, s2];
+      settings = [s1];
     }
     res.json(settings);
   } catch (err) {
@@ -68,6 +61,13 @@ exports.uploadProof = async (req, res) => {
     const booking = await Booking.findByPk(bookingId);
     if (!booking) {
       return res.status(404).json({ message: 'Booking tidak ditemukan.' });
+    }
+
+    // Security Check: Only booking owner (or admin) can upload payment proof
+    if (req.user.role !== 'admin' && booking.userId !== req.user.id) {
+      return res.status(403).json({
+        message: 'Anda tidak memiliki akses untuk mengunggah bukti pembayaran booking ini.'
+      });
     }
 
     // Security Check: User can only upload proof if status is APPROVED or PAYMENT_SUBMITTED (re-upload)
@@ -157,6 +157,12 @@ exports.verifyPayment = async (req, res) => {
 
     const oldStatus = booking.status;
     booking.status = 'CONFIRMED';
+    booking.registrationPaymentStatus = 'VERIFIED';
+    booking.paymentStatus = 'VERIFIED';
+    booking.registrationVerifiedById = req.user.id;
+    booking.registrationVerifiedByName = req.user.name;
+    booking.registrationVerifiedAt = new Date().toISOString();
+    booking.registrationNotes = null;
     await booking.save();
 
     // Audit log
@@ -175,7 +181,7 @@ exports.verifyPayment = async (req, res) => {
       title: 'Booking Dikonfirmasi! 🎉',
       message: `Pembayaran booking #${booking.bookingCode} telah diverifikasi. Kunjungan Anda resmi dikonfirmasi!`,
       type: 'BOOKING_CONFIRMED',
-      link: `/booking/${booking.id}`
+      link: `/dashboard`
     });
 
     res.json({
@@ -214,6 +220,9 @@ exports.rejectPayment = async (req, res) => {
 
     const oldStatus = booking.status;
     booking.status = 'APPROVED'; // Revert back to APPROVED so user can re-upload
+    booking.registrationPaymentStatus = 'REJECTED';
+    booking.paymentStatus = 'REJECTED';
+    booking.registrationNotes = rejectionReason;
     await booking.save();
 
     await BookingStatusHistory.create({

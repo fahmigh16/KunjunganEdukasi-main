@@ -25,21 +25,21 @@ const handleInvoice = async (req, res, next) => {
 router.get('/invoice/:bookingId/:type', verifyToken, handleInvoice);
 router.get('/invoice/:bookingId', verifyToken, handleInvoice);
 
-// Endpoint Khusus Role Keuangan Polinela & Admin (Read-only review & finance controls)
-router.use(verifyToken, requireRole('keuangan', 'admin'));
+// Endpoint Khusus Role Keuangan Polinela, Pimpinan UPB & Admin
+router.use(verifyToken, requireRole('keuangan', 'pimpinan', 'admin'));
 
 // Dashboard Stats & Laporan Keuangan Riil
 router.get('/dashboard', keuanganController.getDashboardStats);
 router.get('/dashboard-stats', keuanganController.getDashboardStats);
 
-// Registrasi Awal (Verifikasi & Penolakan dengan catatan)
+// Registrasi Awal (Monitoring untuk Keuangan/Pimpinan; Approve & Reject KHUSUS Admin)
 router.get('/registrasi', keuanganController.getRegistrasiList);
-router.post('/registrasi/:bookingId/verify', keuanganController.verifyRegistrasi);
-router.post('/registrasi/:bookingId/reject', keuanganController.rejectRegistrasi);
+router.post('/registrasi/:bookingId/verify', requireRole('admin'), keuanganController.verifyRegistrasi);
+router.post('/registrasi/:bookingId/reject', requireRole('admin'), keuanganController.rejectRegistrasi);
 
-// Pembayaran Lokasi (Pencatatan aktual siswa, pelunasan LUNAS, terbitkan invoice lokasi)
+// Pembayaran Lokasi (Monitoring untuk Keuangan/Pimpinan; Pencatatan & pelunasan LUNAS KHUSUS Admin)
 router.get('/lokasi', keuanganController.getLokasiList);
-router.post('/lokasi/:bookingId/record', keuanganController.recordLokasiPayment);
+router.post('/lokasi/:bookingId/record', requireRole('admin'), keuanganController.recordLokasiPayment);
 
 // Ekspor Laporan Keuangan
 router.get('/export', keuanganController.getExportData);

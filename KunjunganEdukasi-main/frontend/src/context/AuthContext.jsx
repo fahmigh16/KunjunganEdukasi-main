@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 
 const AuthContext = createContext();
 
@@ -11,11 +11,11 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(() => localStorage.getItem('polinela_token') || '');
   const [loading, setLoading] = useState(true);
 
-  // Set default axios header
+  // Set default api header
   if (token) {
-    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+    api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
   } else {
-    delete axios.defaults.headers.common['Authorization'];
+    delete api.defaults.headers.common['Authorization'];
   }
 
   useEffect(() => {
@@ -25,8 +25,8 @@ export const AuthProvider = ({ children }) => {
         return;
       }
       try {
-        axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-        const response = await axios.get('http://localhost:5000/api/auth/me');
+        api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+        const response = await api.get('/api/auth/me');
         if (response.data && response.data.user) {
           setUser(response.data.user);
           localStorage.setItem('polinela_user', JSON.stringify(response.data.user));
@@ -44,14 +44,14 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     try {
-      const response = await axios.post('http://localhost:5000/api/auth/login', { email, password });
+      const response = await api.post('/api/auth/login', { email, password });
       const { token: authToken, user: userData } = response.data;
 
       setToken(authToken);
       setUser(userData);
       localStorage.setItem('polinela_token', authToken);
       localStorage.setItem('polinela_user', JSON.stringify(userData));
-      axios.defaults.headers.common['Authorization'] = `Bearer ${authToken}`;
+      api.defaults.headers.common['Authorization'] = `Bearer ${authToken}`;
 
       return { success: true, user: userData };
     } catch (error) {
@@ -64,14 +64,14 @@ export const AuthProvider = ({ children }) => {
 
   const staffLogin = async (email, password) => {
     try {
-      const response = await axios.post('http://localhost:5000/api/auth/staff/login', { email, password });
+      const response = await api.post('/api/auth/staff/login', { email, password });
       const { token: authToken, user: userData } = response.data;
 
       setToken(authToken);
       setUser(userData);
       localStorage.setItem('polinela_token', authToken);
       localStorage.setItem('polinela_user', JSON.stringify(userData));
-      axios.defaults.headers.common['Authorization'] = `Bearer ${authToken}`;
+      api.defaults.headers.common['Authorization'] = `Bearer ${authToken}`;
 
       return { success: true, user: userData };
     } catch (error) {
@@ -84,7 +84,7 @@ export const AuthProvider = ({ children }) => {
 
   const changeStaffPassword = async (oldPassword, newPassword) => {
     try {
-      const response = await axios.post('http://localhost:5000/api/auth/staff/change-password', { oldPassword, newPassword });
+      const response = await api.post('/api/auth/staff/change-password', { oldPassword, newPassword });
       return { success: true, message: response.data?.message || 'Password berhasil diubah.' };
     } catch (error) {
       return {
@@ -96,14 +96,14 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (formData) => {
     try {
-      const response = await axios.post('http://localhost:5000/api/auth/register', formData);
+      const response = await api.post('/api/auth/register', formData);
       const { token: authToken, user: userData } = response.data;
 
       setToken(authToken);
       setUser(userData);
       localStorage.setItem('polinela_token', authToken);
       localStorage.setItem('polinela_user', JSON.stringify(userData));
-      axios.defaults.headers.common['Authorization'] = `Bearer ${authToken}`;
+      api.defaults.headers.common['Authorization'] = `Bearer ${authToken}`;
 
       return { success: true, user: userData };
     } catch (error) {
@@ -119,38 +119,31 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
     localStorage.removeItem('polinela_token');
     localStorage.removeItem('polinela_user');
-    delete axios.defaults.headers.common['Authorization'];
+    delete api.defaults.headers.common['Authorization'];
   };
 
   const updateProfile = async (data) => {
     try {
-      const response = await axios.put('http://localhost:5000/api/auth/profile', data);
+      const response = await api.put('/api/auth/profile', data);
       if (response.data && response.data.user) {
         setUser(response.data.user);
         localStorage.setItem('polinela_user', JSON.stringify(response.data.user));
       }
-      return { success: true };
+      return { success: true, message: response.data?.message || 'Profil berhasil diperbarui.' };
     } catch (error) {
       return { success: false, message: error.response?.data?.message || 'Gagal mengupdate profil.' };
     }
   };
 
-  const switchAccount = async (targetRole) => {
-    let email = '';
-    let password = '';
-
-    if (targetRole === 'admin') {
-      email = 'admin@polinela.ac.id';
-      password = 'admin123';
-      return await staffLogin(email, password);
-    } else if (targetRole === 'keuangan' || targetRole === 'pimpinan') {
-      email = 'keuangan@polinela.ac.id';
-      password = 'keuangan123';
-      return await staffLogin(email, password);
-    } else {
-      email = 'user@gmail.com';
-      password = 'user123';
-      return await login(email, password);
+  const changePassword = async (oldPassword, newPassword) => {
+    try {
+      const response = await api.post('/api/auth/change-password', { oldPassword, newPassword });
+      return { success: true, message: response.data?.message || 'Kata sandi berhasil diperbarui.' };
+    } catch (error) {
+      return {
+        success: false,
+        message: error.response?.data?.message || 'Gagal memperbarui kata sandi.'
+      };
     }
   };
 
@@ -165,12 +158,12 @@ export const AuthProvider = ({ children }) => {
       register, 
       logout, 
       updateProfile,
-      switchAccount, 
+      changePassword,
       isAuthenticated: !!user,
       isAdmin: user?.role === 'admin',
       isKeuangan: user?.role === 'keuangan',
-      isStaff: user?.role === 'admin' || user?.role === 'keuangan',
-      isPimpinan: user?.role === 'keuangan' // backwards compatibility
+      isPimpinan: user?.role === 'pimpinan',
+      isStaff: user?.role === 'admin' || user?.role === 'keuangan' || user?.role === 'pimpinan'
     }}>
       {children}
     </AuthContext.Provider>

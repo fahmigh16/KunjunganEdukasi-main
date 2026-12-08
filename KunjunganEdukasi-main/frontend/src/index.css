@@ -1,8 +1,41 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 @theme {
   --font-sans: 'Outfit', sans-serif;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href],
+  select,
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 body {
@@ -26,67 +59,50 @@ body {
   background: #94a3b8;
 }
 
-/* Glass booking wizard: keeps the existing wizard structure and fields. */
-.booking-wizard-page .bg-white {
-  background-color: rgba(255, 255, 255, 0.10) !important;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border-color: rgba(255, 255, 255, 0.22) !important;
-  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
-}
-
-.booking-wizard-page h1,
-.booking-wizard-page h2,
-.booking-wizard-page h3,
-.booking-wizard-page .text-slate-900,
-.booking-wizard-page .text-slate-800,
-.booking-wizard-page .text-slate-700,
-.booking-wizard-page .text-slate-600,
-.booking-wizard-page .text-slate-500 {
-  color: rgba(255, 255, 255, 0.92) !important;
-}
-
-.booking-wizard-page p,
-.booking-wizard-page label,
-.booking-wizard-page .text-slate-700,
-.booking-wizard-page .text-slate-600,
-.booking-wizard-page .text-slate-500 {
-  color: rgba(255, 255, 255, 0.78) !important;
-}
-
-.booking-wizard-page input,
-.booking-wizard-page textarea,
-.booking-wizard-page select {
-  background-color: rgba(255, 255, 255, 0.10) !important;
-  color: white !important;
-  border-color: rgba(255, 255, 255, 0.25) !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-.booking-wizard-page input::placeholder,
-.booking-wizard-page textarea::placeholder {
-  color: rgba(255, 255, 255, 0.48) !important;
-}
-
 .booking-wizard-page select option {
   background: #0f172a;
-  color: white;
+  color: #ffffff;
 }
 
-.booking-wizard-page input:disabled {
-  background-color: rgba(255, 255, 255, 0.06) !important;
-  color: rgba(255, 255, 255, 0.55) !important;
-}
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
 
-.booking-wizard-page .bg-slate-50,
-.booking-wizard-page .bg-slate-100,
-.booking-wizard-page .bg-blue-50,
-.booking-wizard-page .bg-amber-50,
-.booking-wizard-page .bg-red-50,
-.booking-wizard-page .bg-rose-50 {
-  background-color: rgba(255, 255, 255, 0.08) !important;
-  border-color: rgba(255, 255, 255, 0.18) !important;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  html,
+  body {
+    overflow: visible !important;
+    height: auto !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body:has(.print-modal-root) > #root {
+    display: none !important;
+  }
+
+  .print-modal-root {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .print-modal-card {
+    max-width: none !important;
+    max-height: none !important;
+    width: 100% !important;
+    overflow: visible !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+  }
 }

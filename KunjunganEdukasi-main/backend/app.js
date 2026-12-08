@@ -1,4 +1,10 @@
 require('dotenv').config();
+
+if (!process.env.JWT_SECRET) {
+  console.error('FATAL: JWT_SECRET belum diatur di file .env');
+  process.exit(1);
+}
+
 const express = require('express');
 const cors = require('cors');
 const { sequelize } = require('./models');
@@ -18,7 +24,12 @@ const keuanganRoutes = require('./routes/keuanganRoutes');
 const app = express();
 
 // Increase JSON limit for file/image uploads (proof images)
-app.use(cors({ origin: true, credentials: true }));
+const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(express.json({ limit: '15mb' }));
 app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 

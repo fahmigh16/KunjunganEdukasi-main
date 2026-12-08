@@ -9,6 +9,9 @@ module.exports = async (req, res, next) => {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
     const user = await User.findByPk(payload.id);
     if (!user) return res.status(401).json({ message: 'Invalid token' });
+    if (user.isActive === false) {
+      return res.status(403).json({ message: 'Akun Anda sedang dinonaktifkan. Silakan hubungi administrator.' });
+    }
     req.user = user;
     next();
   } catch (err) {

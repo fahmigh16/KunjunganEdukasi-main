@@ -41,23 +41,36 @@ const migratePaymentV2 = async () => {
   }
 
   // Backfill existing bookings if any
-  const [existingBookings] = await sequelize.query('SELECT id, bookingCode, createdAt, paymentStatus FROM Bookings');
+  const [existingBookings] = await sequelize.query(
+    'SELECT id, bookingCode, createdAt, paymentStatus, registrationInvoiceNo FROM Bookings'
+  );
   for (const b of existingBookings) {
     const regInv = `INV-REG-${(b.bookingCode || '').replace('POL-', '') || b.id}`;
     const updates = [];
+    const replacements = { id: b.id };
+
     if (!table.registrationInvoiceNo || !b.registrationInvoiceNo) {
-      updates.push(`registrationInvoiceNo = '${regInv}'`);
-      updates.push(`registrationFee = 100000.00`);
+      updates.push('registrationInvoiceNo = :regInv');
+      updates.push('registrationFee = :regFee');
+      replacements.regInv = regInv;
+      replacements.regFee = 100000.00;
     }
+
     if (b.paymentStatus === 'VERIFIED') {
-      updates.push(`registrationPaymentStatus = 'VERIFIED'`);
+      updates.push('registrationPaymentStatus = :regStatus');
+      replacements.regStatus = 'VERIFIED';
     } else if (b.paymentStatus === 'SUBMITTED') {
-      updates.push(`registrationPaymentStatus = 'SUBMITTED'`);
+      updates.push('registrationPaymentStatus = :regStatus');
+      replacements.regStatus = 'SUBMITTED';
     } else {
-      updates.push(`registrationPaymentStatus = 'UNPAID'`);
+      updates.push('registrationPaymentStatus = :regStatus');
+      replacements.regStatus = 'UNPAID';
     }
+
     if (updates.length > 0) {
-      await sequelize.query(`UPDATE Bookings SET ${updates.join(', ')} WHERE id = ${b.id}`);
+      await sequelize.query(`UPDATE Bookings SET ${updates.join(', ')} WHERE id = :id`, {
+        replacements
+      });
     }
   }
 
